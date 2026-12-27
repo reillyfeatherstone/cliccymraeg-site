@@ -1,0 +1,956 @@
+---
+interface Episode {
+  title: string;
+  watchMin: number;
+  studyMin: number;
+  daysAgo: number;
+  isLive?: boolean;
+}
+
+interface ProgrammeDef {
+  id: string;
+  title: string;
+  episodes: Episode[];
+}
+
+interface Programme extends ProgrammeDef {
+  watchMin: number;
+  studyMin: number;
+}
+
+const programmeDefs: ProgrammeDef[] = [
+  {
+    id: 'hywel',
+    title: 'Hywel Gwynfryn',
+    episodes: [
+      { title: 'Hywel Gwynfryn', watchMin: 5, studyMin: 8, daysAgo: 0, isLive: true },
+    ],
+  },
+  {
+    id: 'pobol',
+    title: 'Pobol y Cwm',
+    episodes: [
+      { title: 'Cyfres 2026-27 · Pennod 18', watchMin: 24, studyMin: 33, daysAgo: 0 },
+      { title: 'Cyfres 2026-27 · Pennod 17', watchMin: 25, studyMin: 33, daysAgo: 2 },
+      { title: 'Cyfres 2026-27 · Pennod 16', watchMin: 23, studyMin: 30, daysAgo: 4 },
+      { title: 'Cyfres 2026-27 · Pennod 15', watchMin: 24, studyMin: 31, daysAgo: 5 },
+      { title: 'Cyfres 2026-27 · Pennod 14', watchMin: 25, studyMin: 32, daysAgo: 8 },
+      { title: 'Cyfres 2026-27 · Pennod 13', watchMin: 22, studyMin: 28, daysAgo: 10 },
+      { title: 'Cyfres 2026-27 · Pennod 12', watchMin: 26, studyMin: 34, daysAgo: 12 },
+      { title: 'Cyfres 2026-27 · Pennod 11', watchMin: 24, studyMin: 31, daysAgo: 14 },
+      { title: 'Cyfres 2026-27 · Pennod 10', watchMin: 23, studyMin: 30, daysAgo: 17 },
+      { title: 'Cyfres 2026-27 · Pennod 9', watchMin: 25, studyMin: 32, daysAgo: 20 },
+      { title: 'Cyfres 2026-27 · Pennod 8', watchMin: 24, studyMin: 31, daysAgo: 27 },
+    ],
+  },
+  {
+    id: 'effi',
+    title: 'Effi o Blaenau',
+    episodes: [
+      { title: 'Effi o Blaenau', watchMin: 83, studyMin: 104, daysAgo: 2 },
+    ],
+  },
+  {
+    id: 'rownd',
+    title: 'Rownd a Rownd',
+    episodes: [
+      { title: 'Pennod 42', watchMin: 24, studyMin: 32, daysAgo: 1 },
+      { title: 'Pennod 41', watchMin: 25, studyMin: 33, daysAgo: 4 },
+      { title: 'Pennod 40', watchMin: 23, studyMin: 29, daysAgo: 7 },
+    ],
+  },
+  {
+    id: 'cleddau',
+    title: 'Cleddau',
+    episodes: [
+      { title: 'Cyfres 2 · Pennod 6', watchMin: 47, studyMin: 60, daysAgo: 1 },
+      { title: 'Cyfres 2 · Pennod 5', watchMin: 48, studyMin: 61, daysAgo: 3 },
+      { title: 'Cyfres 2 · Pennod 4', watchMin: 46, studyMin: 58, daysAgo: 5 },
+      { title: 'Cyfres 2 · Pennod 3', watchMin: 47, studyMin: 59, daysAgo: 7 },
+      { title: 'Cyfres 2 · Pennod 2', watchMin: 48, studyMin: 62, daysAgo: 8 },
+      { title: 'Cyfres 2 · Pennod 1', watchMin: 47, studyMin: 60, daysAgo: 10 },
+    ],
+  },
+  {
+    id: 'amdani',
+    title: 'Amdani',
+    episodes: [
+      { title: 'Cyfres 3 · Pennod 6', watchMin: 46, studyMin: 57, daysAgo: 11 },
+      { title: 'Cyfres 3 · Pennod 5', watchMin: 48, studyMin: 61, daysAgo: 12 },
+      { title: 'Cyfres 3 · Pennod 4', watchMin: 47, studyMin: 59, daysAgo: 13 },
+      { title: 'Cyfres 3 · Pennod 3', watchMin: 46, studyMin: 58, daysAgo: 14 },
+      { title: 'Cyfres 3 · Pennod 2', watchMin: 48, studyMin: 60, daysAgo: 15 },
+      { title: 'Cyfres 3 · Pennod 1', watchMin: 47, studyMin: 59, daysAgo: 16 },
+    ],
+  },
+  {
+    id: 'gwaith-cartref',
+    title: 'Gwaith/Cartref',
+    episodes: [
+      { title: 'Cyfres 2 · Pennod 10', watchMin: 48, studyMin: 62, daysAgo: 16 },
+      { title: 'Cyfres 2 · Pennod 9', watchMin: 47, studyMin: 60, daysAgo: 17 },
+      { title: 'Cyfres 2 · Pennod 8', watchMin: 48, studyMin: 61, daysAgo: 18 },
+      { title: 'Cyfres 2 · Pennod 7', watchMin: 47, studyMin: 59, daysAgo: 20 },
+      { title: 'Cyfres 2 · Pennod 6', watchMin: 46, studyMin: 58, daysAgo: 21 },
+      { title: 'Cyfres 2 · Pennod 5', watchMin: 48, studyMin: 62, daysAgo: 22 },
+      { title: 'Cyfres 2 · Pennod 4', watchMin: 47, studyMin: 60, daysAgo: 22 },
+      { title: 'Cyfres 2 · Pennod 3', watchMin: 47, studyMin: 59, daysAgo: 23 },
+      { title: 'Cyfres 2 · Pennod 2', watchMin: 48, studyMin: 61, daysAgo: 25 },
+      { title: 'Cyfres 2 · Pennod 1', watchMin: 47, studyMin: 60, daysAgo: 26 },
+    ],
+  },
+];
+
+const programmes: Programme[] = programmeDefs.map((p) => ({
+  ...p,
+  watchMin: p.episodes.reduce((sum, ep) => sum + ep.watchMin, 0),
+  studyMin: p.episodes.reduce((sum, ep) => sum + ep.studyMin, 0),
+}));
+
+function fmtDaysAgo(daysAgo: number): string {
+  if (daysAgo === 0) return 'Today';
+  if (daysAgo === 1) return 'Yesterday';
+  return `${daysAgo} days ago`;
+}
+
+function fmtMins(mins: number): string {
+  if (mins >= 60) return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+  return `${mins}m`;
+}
+
+const allEntries = programmes.flatMap((p) =>
+  p.episodes.map((ep) => ({
+    progTitle: p.title,
+    title: ep.title === p.title ? p.title : `${p.title} · ${ep.title}`,
+    watchMin: ep.watchMin,
+    studyMin: ep.studyMin,
+    daysAgo: ep.daysAgo,
+    isLive: ep.isLive,
+  })),
+);
+
+const sessions = [...allEntries]
+  .sort((a, b) => a.daysAgo - b.daysAgo || (b.isLive ? 1 : 0) - (a.isLive ? 1 : 0))
+  .map((e) => ({
+    date: fmtDaysAgo(e.daysAgo),
+    title: e.title,
+    watch: fmtMins(e.watchMin),
+    study: fmtMins(e.studyMin),
+    isLive: e.isLive,
+  }));
+
+const todayWatchMin = allEntries
+  .filter((e) => e.daysAgo === 0)
+  .reduce((s, e) => s + e.watchMin, 0);
+const todayStudyMin = allEntries
+  .filter((e) => e.daysAgo === 0)
+  .reduce((s, e) => s + e.studyMin, 0);
+
+const weekWatchMin = allEntries
+  .filter((e) => e.daysAgo < 7)
+  .reduce((s, e) => s + e.watchMin, 0);
+const weekStudyMin = allEntries
+  .filter((e) => e.daysAgo < 7)
+  .reduce((s, e) => s + e.studyMin, 0);
+
+const allWatchMin = programmes.reduce((s, p) => s + p.watchMin, 0);
+const allStudyMin = programmes.reduce((s, p) => s + p.studyMin, 0);
+
+const hywelProg = programmes.find((p) => p.id === 'hywel');
+const initialTotals = {
+  todayWatchSec: todayWatchMin * 60,
+  todayStudySec: todayStudyMin * 60,
+  weekWatchSec: weekWatchMin * 60,
+  weekStudySec: weekStudyMin * 60,
+  allWatchSec: allWatchMin * 60,
+  allStudySec: allStudyMin * 60,
+  demoWatchSec: (hywelProg?.watchMin ?? 5) * 60,
+  demoStudySec: (hywelProg?.studyMin ?? 8) * 60,
+};
+
+// 28 days (index 0 = 27 days ago ... index 27 = Today) derived directly from episodes
+const heatmapDays = Array.from({ length: 28 }, (_, i) => {
+  const daysAgo = 27 - i;
+  const dayEntries = allEntries.filter((e) => e.daysAgo === daysAgo);
+  const watchMin = dayEntries.reduce((s, e) => s + e.watchMin, 0);
+  const studyMin = dayEntries.reduce((s, e) => s + e.studyMin, 0);
+  return {
+    label: fmtDaysAgo(daysAgo),
+    watchMin,
+    studyMin,
+  };
+});
+
+let currentStreak = 0;
+for (let i = heatmapDays.length - 1; i >= 0; i--) {
+  if (heatmapDays[i].watchMin > 0) currentStreak++;
+  else break;
+}
+
+let bestStreak = 0;
+let run = 0;
+for (const d of heatmapDays) {
+  if (d.watchMin > 0) {
+    run++;
+    if (run > bestStreak) bestStreak = run;
+  } else {
+    run = 0;
+  }
+}
+
+function heatLevel(mins: number): number {
+  if (mins <= 0) return 0;
+  if (mins < 30) return 1;
+  if (mins < 50) return 2;
+  if (mins < 75) return 3;
+  return 4;
+}
+---
+
+<section class="wt-section" aria-labelledby="wt-heading">
+  <div class="container">
+    <div class="wt-header">
+      <h2 id="wt-heading">Track your <span class="accent">watch time</span></h2>
+      <p class="wt-lead">
+        Logs both watch time and total study time on S4C Clic, with daily
+        streaks, a 28-day heatmap, and per-programme breakdowns.
+      </p>
+    </div>
+
+    <div
+      class="wt-card"
+      id="watch-time-demo"
+      data-programmes={JSON.stringify(programmes)}
+      data-totals={JSON.stringify(initialTotals)}
+    >
+      <div class="wt-stat-grid">
+        <div class="wt-stat">
+          <span class="wt-stat-label">Today</span>
+          <span class="wt-stat-row">
+            <span class="wt-stat-primary" id="wt-today-watch">{fmtMins(todayWatchMin)}</span>
+            <span class="wt-stat-unit">watch</span>
+          </span>
+          <span class="wt-stat-row">
+            <span class="wt-stat-secondary" id="wt-today-study">{fmtMins(todayStudyMin)}</span>
+            <span class="wt-stat-unit">study</span>
+          </span>
+        </div>
+
+        <div class="wt-stat">
+          <span class="wt-stat-label">7 Days</span>
+          <span class="wt-stat-row">
+            <span class="wt-stat-primary" id="wt-week-watch">{fmtMins(weekWatchMin)}</span>
+            <span class="wt-stat-unit">watch</span>
+          </span>
+          <span class="wt-stat-row">
+            <span class="wt-stat-secondary" id="wt-week-study">{fmtMins(weekStudyMin)}</span>
+            <span class="wt-stat-unit">study</span>
+          </span>
+        </div>
+
+        <div class="wt-stat">
+          <span class="wt-stat-label">All Time</span>
+          <span class="wt-stat-row">
+            <span class="wt-stat-primary" id="wt-all-watch">{fmtMins(allWatchMin)}</span>
+            <span class="wt-stat-unit">watch</span>
+          </span>
+          <span class="wt-stat-row">
+            <span class="wt-stat-secondary" id="wt-all-study">{fmtMins(allStudyMin)}</span>
+            <span class="wt-stat-unit">study</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="wt-heatmap-box">
+        <div class="wt-streak-row">
+          <span>Streak: <strong>{currentStreak} {currentStreak === 1 ? 'day' : 'days'}</strong></span>
+          <span>Best: <strong>{bestStreak} {bestStreak === 1 ? 'day' : 'days'}</strong></span>
+        </div>
+        <div class="wt-heatmap-grid" id="wt-heatmap">
+          {
+            heatmapDays.map((day) => {
+              const lvl = heatLevel(day.watchMin);
+              return (
+                <button
+                  type="button"
+                  class:list={['wt-heat-cell', lvl > 0 && `wt-heat-cell--${lvl}`]}
+                  data-label={day.label}
+                  data-mins={day.watchMin}
+                  data-study={day.studyMin}
+                  aria-label={`${day.label}: ${fmtMins(day.watchMin)} watch, ${fmtMins(day.studyMin)} study`}
+                />
+              );
+            })
+          }
+        </div>
+        <div class="wt-heatmap-meta">
+          <span id="wt-heat-readout">Last 28 days</span>
+        </div>
+      </div>
+
+      <div class="wt-tabs" role="tablist">
+        <button
+          type="button"
+          class="wt-tab is-active"
+          id="wt-tab-programmes"
+          role="tab"
+          aria-selected="true"
+        >
+          Programmes
+        </button>
+        <button
+          type="button"
+          class="wt-tab"
+          id="wt-tab-sessions"
+          role="tab"
+          aria-selected="false"
+        >
+          Sessions
+        </button>
+      </div>
+
+      <div id="wt-panel-programmes" class="wt-list">
+        <div id="wt-prog-drill" class="wt-drill" hidden>
+          <div class="wt-drill-head">
+            <button type="button" class="wt-back-btn" id="wt-drill-back">← Back</button>
+            <span class="wt-drill-title" id="wt-drill-title"></span>
+          </div>
+          <div id="wt-drill-episodes" class="wt-list-inner"></div>
+        </div>
+
+        <div id="wt-prog-list" class="wt-list-inner">
+          {
+            programmes.map((p) => (
+              <button type="button" class="wt-item wt-item--btn" data-prog-id={p.id}>
+                <div class="wt-item-left">
+                  <span class="wt-item-title">{p.title}</span>
+                  {p.episodes.length > 1 && (
+                    <span class="wt-item-sub">{p.episodes.length} episodes</span>
+                  )}
+                </div>
+                <div class="wt-item-right">
+                  <span class="wt-item-times" data-prog-times={p.id}>
+                    <strong>{fmtMins(p.watchMin)}</strong>
+                    <span>{fmtMins(p.studyMin)} study</span>
+                  </span>
+                  <span class="wt-chevron" aria-hidden="true">›</span>
+                </div>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div id="wt-panel-sessions" class="wt-list" hidden>
+        <div class="wt-list-inner">
+          {
+            sessions.map((s) => (
+              <div class="wt-item">
+                <div class="wt-item-left">
+                  <span class="wt-item-title">{s.title}</span>
+                  <span class="wt-item-sub">{s.date}</span>
+                </div>
+                <div class="wt-item-times" data-live-session={s.isLive ? '1' : undefined}>
+                  <strong>{s.watch}</strong>
+                  <span>{s.study} study</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface Episode {
+    title: string;
+    watchMin: number;
+    studyMin: number;
+  }
+
+  interface Programme {
+    id: string;
+    title: string;
+    watchMin: number;
+    studyMin: number;
+    episodes: Episode[];
+  }
+
+  const root = document.getElementById('watch-time-demo') as HTMLElement | null;
+  const programmes: Programme[] = JSON.parse(root?.dataset.programmes ?? '[]');
+
+  const todayWatchEl = document.getElementById('wt-today-watch');
+  const todayStudyEl = document.getElementById('wt-today-study');
+  const weekWatchEl = document.getElementById('wt-week-watch');
+  const weekStudyEl = document.getElementById('wt-week-study');
+  const allWatchEl = document.getElementById('wt-all-watch');
+  const allStudyEl = document.getElementById('wt-all-study');
+
+  const heatGrid = document.getElementById('wt-heatmap');
+  const heatReadout = document.getElementById('wt-heat-readout');
+
+  const tabProgrammes = document.getElementById('wt-tab-programmes');
+  const tabSessions = document.getElementById('wt-tab-sessions');
+  const panelProgrammes = document.getElementById('wt-panel-programmes');
+  const panelSessions = document.getElementById('wt-panel-sessions');
+
+  const progList = document.getElementById('wt-prog-list');
+  const progDrill = document.getElementById('wt-prog-drill');
+  const drillBack = document.getElementById('wt-drill-back');
+  const drillTitle = document.getElementById('wt-drill-title');
+  const drillEpisodes = document.getElementById('wt-drill-episodes');
+
+  // Base seconds for live-updating demo stats (computed from programmes)
+  const initialTotals = JSON.parse(root?.dataset.totals ?? '{}') as {
+    todayWatchSec?: number;
+    todayStudySec?: number;
+    weekWatchSec?: number;
+    weekStudySec?: number;
+    allWatchSec?: number;
+    allStudySec?: number;
+    demoWatchSec?: number;
+    demoStudySec?: number;
+  };
+  let todayWatchSec = initialTotals.todayWatchSec ?? 0;
+  let todayStudySec = initialTotals.todayStudySec ?? 0;
+  let weekWatchSec = initialTotals.weekWatchSec ?? 0;
+  let weekStudySec = initialTotals.weekStudySec ?? 0;
+  let allWatchSec = initialTotals.allWatchSec ?? 0;
+  let allStudySec = initialTotals.allStudySec ?? 0;
+  let demoWatchSec = initialTotals.demoWatchSec ?? 0;
+  let demoStudySec = initialTotals.demoStudySec ?? 0;
+
+  function fmtDur(totalSec: number, showSecs = false): string {
+    const sec = Math.max(0, Math.floor(totalSec));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    if (h > 0) return `${h}h ${m}m`;
+    if (showSecs) return `${m}m ${String(s).padStart(2, '0')}s`;
+    return `${m}m`;
+  }
+
+  function fmtMins(mins: number): string {
+    if (mins >= 60) return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+    return `${mins}m`;
+  }
+
+  // Heatmap hover inspection
+  heatGrid?.querySelectorAll<HTMLButtonElement>('.wt-heat-cell').forEach((cell) => {
+    const show = () => {
+      if (!heatReadout) return;
+      const label = cell.dataset.label ?? '';
+      const mins = Number(cell.dataset.mins ?? '0');
+      const study = Number(cell.dataset.study ?? '0');
+      heatReadout.textContent =
+        mins > 0
+          ? `${label}: ${fmtMins(mins)} watch · ${fmtMins(study)} study`
+          : `${label}: No watch time`;
+    };
+    cell.addEventListener('mouseenter', show);
+    cell.addEventListener('focus', show);
+    cell.addEventListener('click', show);
+  });
+
+  heatGrid?.addEventListener('mouseleave', () => {
+    if (heatReadout) {
+      heatReadout.textContent = 'Last 28 days';
+    }
+  });
+
+  // Tabs
+  function selectTab(tab: 'programmes' | 'sessions') {
+    const isProg = tab === 'programmes';
+    tabProgrammes?.classList.toggle('is-active', isProg);
+    tabProgrammes?.setAttribute('aria-selected', String(isProg));
+    tabSessions?.classList.toggle('is-active', !isProg);
+    tabSessions?.setAttribute('aria-selected', String(!isProg));
+    if (panelProgrammes) panelProgrammes.hidden = !isProg;
+    if (panelSessions) panelSessions.hidden = isProg;
+  }
+
+  tabProgrammes?.addEventListener('click', () => selectTab('programmes'));
+  tabSessions?.addEventListener('click', () => selectTab('sessions'));
+
+  // Programme drill-down
+  progList?.querySelectorAll<HTMLButtonElement>('[data-prog-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.progId;
+      const prog = programmes.find((p) => p.id === id);
+      if (!prog || !progList || !progDrill || !drillTitle || !drillEpisodes) return;
+
+      drillTitle.textContent = prog.title;
+      drillEpisodes.replaceChildren();
+
+      for (const ep of prog.episodes) {
+        const row = document.createElement('div');
+        row.className = 'wt-item';
+
+        const left = document.createElement('div');
+        left.className = 'wt-item-left';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'wt-item-title';
+        titleEl.textContent = ep.title;
+        left.appendChild(titleEl);
+
+        const times = document.createElement('div');
+        times.className = 'wt-item-times';
+        if (prog.id === 'hywel') {
+          times.dataset.liveDrill = '1';
+        }
+        const strongEl = document.createElement('strong');
+        strongEl.textContent =
+          prog.id === 'hywel' ? fmtDur(demoWatchSec, true) : fmtMins(ep.watchMin);
+        const spanEl = document.createElement('span');
+        spanEl.textContent =
+          prog.id === 'hywel'
+            ? `${fmtDur(demoStudySec, true)} study`
+            : `${fmtMins(ep.studyMin)} study`;
+        times.appendChild(strongEl);
+        times.appendChild(spanEl);
+
+        row.appendChild(left);
+        row.appendChild(times);
+        drillEpisodes.appendChild(row);
+      }
+
+      progList.hidden = true;
+      progDrill.hidden = false;
+    });
+  });
+
+  drillBack?.addEventListener('click', () => {
+    if (progDrill) progDrill.hidden = true;
+    if (progList) progList.hidden = false;
+  });
+
+  // Live ticks from the hero video player
+  window.addEventListener('cliccymraeg:watch-tick', (e) => {
+    const detail = (e as CustomEvent<{ watch: number; study: number }>).detail;
+    if (!detail) return;
+
+    todayWatchSec += detail.watch;
+    todayStudySec += detail.study;
+    weekWatchSec += detail.watch;
+    weekStudySec += detail.study;
+    allWatchSec += detail.watch;
+    allStudySec += detail.study;
+    demoWatchSec += detail.watch;
+    demoStudySec += detail.study;
+
+    if (todayWatchEl) todayWatchEl.textContent = fmtDur(todayWatchSec, true);
+    if (todayStudyEl) todayStudyEl.textContent = fmtDur(todayStudySec, true);
+    if (weekWatchEl) weekWatchEl.textContent = fmtDur(weekWatchSec);
+    if (weekStudyEl) weekStudyEl.textContent = fmtDur(weekStudySec);
+    if (allWatchEl) allWatchEl.textContent = fmtDur(allWatchSec);
+    if (allStudyEl) allStudyEl.textContent = fmtDur(allStudySec);
+
+    const hywelTimes = root?.querySelector('[data-prog-times="hywel"]');
+    if (hywelTimes) {
+      const strong = hywelTimes.querySelector('strong');
+      const span = hywelTimes.querySelector('span');
+      if (strong) strong.textContent = fmtDur(demoWatchSec, true);
+      if (span) span.textContent = `${fmtDur(demoStudySec, true)} study`;
+    }
+
+    const liveSession = root?.querySelector('[data-live-session="1"]');
+    if (liveSession) {
+      const strong = liveSession.querySelector('strong');
+      const span = liveSession.querySelector('span');
+      if (strong) strong.textContent = fmtDur(demoWatchSec, true);
+      if (span) span.textContent = `${fmtDur(demoStudySec, true)} study`;
+    }
+
+    const liveDrill = root?.querySelector('[data-live-drill="1"]');
+    if (liveDrill) {
+      const strong = liveDrill.querySelector('strong');
+      const span = liveDrill.querySelector('span');
+      if (strong) strong.textContent = fmtDur(demoWatchSec, true);
+      if (span) span.textContent = `${fmtDur(demoStudySec, true)} study`;
+    }
+  });
+</script>
+
+<style>
+  .wt-section {
+    padding: 88px 0 64px;
+  }
+
+  .wt-section [hidden] {
+    display: none !important;
+  }
+
+  .wt-header {
+    max-width: 600px;
+    margin: 0 auto 32px;
+    text-align: center;
+  }
+
+  .wt-header h2 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .wt-header h2 .accent {
+    color: var(--amber);
+  }
+
+  .wt-lead {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  .wt-card {
+    max-width: 560px;
+    margin: 0 auto;
+    background: #14171f;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .wt-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .wt-stat {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wt-stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .wt-stat-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wt-stat-primary {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1.2;
+  }
+
+  .wt-stat-secondary {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    line-height: 1.2;
+  }
+
+  .wt-stat-unit {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .wt-heatmap-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wt-streak-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--text-soft);
+  }
+
+  .wt-streak-row strong {
+    color: var(--amber);
+  }
+
+  .wt-heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+
+  .wt-heat-cell {
+    appearance: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.1s ease;
+  }
+
+  .wt-heat-cell:hover,
+  .wt-heat-cell:focus-visible {
+    transform: scale(1.12);
+    border-color: #ffffff;
+    outline: none;
+  }
+
+  .wt-heat-cell--1 {
+    background: rgba(248, 165, 27, 0.25);
+    border-color: rgba(248, 165, 27, 0.3);
+  }
+
+  .wt-heat-cell--2 {
+    background: rgba(248, 165, 27, 0.5);
+    border-color: rgba(248, 165, 27, 0.55);
+  }
+
+  .wt-heat-cell--3 {
+    background: rgba(248, 165, 27, 0.78);
+    border-color: rgba(248, 165, 27, 0.8);
+  }
+
+  .wt-heat-cell--4 {
+    background: var(--amber);
+    border-color: #fbbf24;
+  }
+
+  .wt-heatmap-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    min-height: 18px;
+  }
+
+  .wt-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .wt-tab {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .wt-tab:hover {
+    color: var(--text);
+  }
+
+  .wt-tab.is-active {
+    background: var(--bg-elevated);
+    color: var(--text);
+  }
+
+  .wt-list {
+    height: 276px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    scrollbar-gutter: stable;
+  }
+
+  .wt-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .wt-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .wt-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+  }
+
+  .wt-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .wt-list-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 6px;
+  }
+
+  .wt-list-inner :global(.wt-item) {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    line-height: 1.35;
+  }
+
+  .wt-list-inner :global(button.wt-item--btn) {
+    width: 100%;
+    text-align: left;
+    appearance: none;
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .wt-list-inner :global(button.wt-item--btn:hover) {
+    background: #202430;
+    border-color: rgba(248, 165, 27, 0.45);
+  }
+
+  .wt-list-inner :global(.wt-item-left) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .wt-list-inner :global(.wt-item-title) {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wt-list-inner :global(.wt-item-sub) {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .wt-list-inner :global(.wt-item-right) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .wt-list-inner :global(.wt-item-times) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wt-list-inner :global(.wt-item-times strong) {
+    font-size: 0.88rem;
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  .wt-list-inner :global(.wt-item-times span) {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .wt-list-inner :global(.wt-chevron) {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .wt-drill {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .wt-drill-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wt-back-btn {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-strong);
+    color: var(--text-soft);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .wt-back-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+  }
+
+  .wt-drill-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (max-width: 560px) {
+    .wt-section {
+      padding: 64px 0 56px;
+    }
+
+    .wt-stat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wt-stat:nth-child(3) {
+      grid-column: 1 / -1;
+    }
+
+    .wt-card {
+      padding: 16px;
+    }
+
+    .wt-heatmap-grid {
+      gap: 3px;
+    }
+
+    .wt-heat-cell {
+      border-radius: 3px;
+    }
+  }
+</style>
