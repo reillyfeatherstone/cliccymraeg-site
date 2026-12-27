@@ -99,6 +99,26 @@ img {
 .brand-cymraeg {
   position: relative;
   display: inline-block;
+  z-index: 0;
+}
+
+.brand-cymraeg::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -1.5px;
+  bottom: -6px;
+  left: -1.5px;
+  border-radius: 3px;
+  background-color: transparent;
+  z-index: -1;
+  pointer-events: none;
+  transition: background-color 0.12s ease;
+}
+
+.brand-cymraeg:hover::before,
+.brand:focus-visible .brand-cymraeg::before {
+  background-color: rgba(248, 165, 27, 0.35);
 }
 
 .brand-cymraeg::after {
@@ -110,6 +130,7 @@ img {
   height: 3px;
   border-radius: 999px;
   background: var(--amber);
+  pointer-events: none;
 }
 
 .nav {
