@@ -1,0 +1,144 @@
+---
+import { SITE } from '../config';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Privacy Policy"
+  description="ClicCymraeg Privacy Policy — offline-first by default, with no analytics, ads, or background tracking."
+>
+  <section class="prose-wrap">
+    <div class="container prose">
+      <p class="section-eyebrow">Legal</p>
+      <h1>Privacy Policy</h1>
+      <p class="subtitle">Last updated: December 26, 2026</p>
+
+      <div class="callout">
+        <p>
+          ClicCymraeg is designed to work <strong>offline by default</strong>.
+          It does <strong>not</strong> run analytics, ads, tracking scripts, or
+          automatic background telemetry.
+        </p>
+      </div>
+
+      <h2>1. Data That Stays on Your Device</h2>
+      <ul>
+        <li>
+          <strong>Offline Dictionary Lookups:</strong> All Welsh–English word
+          lookups are performed locally using dictionary files bundled inside
+          the extension. No words you hover over or look up are sent to any
+          server.
+        </li>
+        <li>
+          <strong>Settings &amp; Watch-Time Statistics:</strong> Your
+          preferences and S4C Clic watch-time statistics are stored locally via
+          your browser's extension storage (<code>storage.local</code> and{' '}
+          <code>storage.sync</code>). If you use browser sync, your browser
+          vendor syncs this data through your browser account; it is never sent
+          to ClicCymraeg's servers.
+        </li>
+        <li>
+          <strong>Anki Integration (Optional):</strong> When you choose to
+          export a flashcard to Anki, the extension sends the word, sentence,
+          screenshot, and audio clip directly to your local AnkiConnect instance
+          (<code>http://127.0.0.1:8765</code> or <code>localhost</code>, or a
+          custom URL you explicitly configure).
+        </li>
+      </ul>
+
+      <h2>2. Data Transmitted When You Submit a Report (Optional)</h2>
+      <p>
+        ClicCymraeg only transmits data off your computer when you explicitly
+        submit one of the two built-in reporting forms:
+      </p>
+
+      <h3>a) Dictionary Word Reports ("Report missing or incorrect translation")</h3>
+      <p>
+        When you submit a word report from a tooltip, the extension sends only
+        the information required to locate, verify, and fix the dictionary issue
+        to the ClicCymraeg reporting service (hosted on Cloudflare Workers):
+      </p>
+      <ul>
+        <li>
+          The reported Welsh word, matched dictionary term, issue type, and the
+          definitions shown (to identify the entry that needs updating)
+        </li>
+        <li>
+          The surrounding Welsh subtitle sentence and (if available) English
+          subtitle sentence (for linguistic context)
+        </li>
+        <li>
+          The S4C Clic programme URL, page title, and video timestamp (so the
+          subtitle context can be verified)
+        </li>
+        <li>Your optional comment (any extra detail you choose to provide)</li>
+        <li>
+          The browser (e.g. Firefox, Chrome) and the ClicCymraeg extension
+          version (to help debug version- or browser-specific issues)
+        </li>
+      </ul>
+
+      <h3>b) General Feedback &amp; Bug Reports</h3>
+      <p>
+        When you submit the feedback form in the extension popup, the extension
+        sends only the information required to understand, reproduce, and debug
+        your report to the ClicCymraeg reporting service (hosted on Cloudflare
+        Workers):
+      </p>
+      <ul>
+        <li>
+          The selected feedback category, summary title, and details you enter
+        </li>
+        <li>
+          The ClicCymraeg extension version and browser name (to help reproduce
+          and debug version- or browser-specific issues)
+        </li>
+      </ul>
+
+      <h2>3. How Submitted Data Is Used &amp; Stored</h2>
+      <ul>
+        <li>
+          <strong>Purpose &amp; Data Minimization:</strong> We only submit and
+          process the minimum information required to fix missing/incorrect
+          Welsh dictionary entries, debug issues, and improve ClicCymraeg. No
+          account identifiers, unrelated browsing history, or extraneous
+          personal data are collected.
+        </li>
+        <li>
+          <strong>Relay &amp; Rate Limiting:</strong> Reports are received by a
+          ClicCymraeg reporting relay hosted on Cloudflare Workers. Strictly to
+          prevent spam and abuse, the service briefly checks the requester's IP
+          address in memory for rate limiting (up to 5 requests per 10 minutes).
+          IP addresses are not logged, persisted, or forwarded.
+        </li>
+        <li>
+          <strong>GitHub Issue Tracker:</strong> The Worker forwards the report
+          content above to GitHub to create (or comment on) an issue in the
+          ClicCymraeg repository. Because GitHub issues may be publicly visible,
+          please do <strong>not</strong> include personal or sensitive
+          information in your comments or feedback.
+        </li>
+      </ul>
+
+      <h2>4. Third-Party Services &amp; Links</h2>
+      <ul>
+        <li>
+          <strong>Cloudflare Workers &amp; GitHub:</strong> Contacted only when
+          you explicitly submit a word report or feedback report.
+        </li>
+        <li>
+          <strong>External Links:</strong> Clicking the optional Ko-fi support
+          link opens <code>ko-fi.com</code> in a new tab under Ko-fi's own
+          privacy policy.
+        </li>
+      </ul>
+
+      <h2>5. Contact</h2>
+      <p>
+        If you have questions about this privacy policy or would like a
+        submitted report removed, contact{' '}
+        <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

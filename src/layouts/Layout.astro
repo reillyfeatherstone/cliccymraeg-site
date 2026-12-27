@@ -1,0 +1,60 @@
+---
+import { SITE } from '../config';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title === SITE.name ? `${SITE.name} — ${SITE.tagline}` : `${title} — ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#111318" />
+    <link rel="icon" type="image/png" href="/icons/icon48.png" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <img src="/icons/icon48.png" alt="" width="26" height="26" />
+          <span>Clic<span class="brand-accent">Cymraeg</span></span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="/anki">Anki</a>
+          <a href="/privacy">Privacy</a>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-links">
+          <a href="/anki">Anki Guide</a>
+          <a href="/privacy">Privacy</a>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={SITE.kofiUrl} target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        </div>
+        <p class="footer-disclaimer">
+          Independent extension, not affiliated with S4C. Dictionary data from English Wiktionary (CC BY-SA 4.0).
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

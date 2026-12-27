@@ -1,0 +1,822 @@
+---
+interface DemoEntry {
+  id: string;
+  query: string;
+  word: string;
+  pos: string;
+  note?: string;
+  glosses: string[];
+}
+
+interface DemoToken {
+  text: string;
+  entryId: string;
+  trailingPunct?: string;
+}
+
+// Exact definitions from ClicCymraeg/data/base_dict.json and ClicCymraeg/data/custom_dict.json
+const entries: Record<string, DemoEntry> = {
+  'wyt-tin': {
+    id: 'wyt-tin',
+    query: "Wyt ti'n",
+    word: 'wyt ti',
+    pos: 'phrase',
+    glosses: ['[informal] are you, do you'],
+  },
+  hoffi: {
+    id: 'hoffi',
+    query: 'hoffi',
+    word: 'hoffi',
+    pos: 'v',
+    glosses: ['to like'],
+  },
+  defnyddio: {
+    id: 'defnyddio',
+    query: 'defnyddio',
+    word: 'defnyddio',
+    pos: 'v vt',
+    glosses: [
+      'to use, make use of, employ, practise',
+      'to form, prepare, arrange',
+    ],
+  },
+  isdeitlau: {
+    id: 'isdeitlau',
+    query: 'isdeitlau',
+    word: 'isteitl',
+    pos: 'n masc',
+    note: 'plural of isdeitl → alt-of of isteitl',
+    glosses: ['subtitle'],
+  },
+};
+
+const tokens: DemoToken[] = [
+  { text: 'Wyt', entryId: 'wyt-tin' },
+  { text: "ti'n", entryId: 'wyt-tin' },
+  { text: 'hoffi', entryId: 'hoffi' },
+  { text: 'defnyddio', entryId: 'defnyddio' },
+  { text: 'isdeitlau', entryId: 'isdeitlau', trailingPunct: '?' },
+];
+
+const defaultEntry = entries.isdeitlau;
+---
+
+<div
+  class="s4c-player"
+  id="interactive-demo"
+  role="region"
+  aria-label="S4C Clic subtitle preview"
+  data-entries={JSON.stringify(entries)}
+>
+  <div class="s4c-topbar" aria-hidden="true">
+    <div class="s4c-topbar-left">
+      <svg class="s4c-icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+      <span class="s4c-topbar-divider"></span>
+      <span class="s4c-title">Pobol y Cwm</span>
+    </div>
+    <div class="s4c-topbar-right">
+      <svg class="s4c-icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+      <span>History</span>
+    </div>
+  </div>
+
+  <div class="s4c-overlay">
+    <div class="dict-tooltip is-visible" id="demo-tooltip" role="status" aria-live="polite">
+      <div class="dict-tooltip-header" id="tt-query">{defaultEntry.query}</div>
+      <div class="dict-tooltip-body">
+        <div class="dict-meta">
+          <span class="dict-headword" id="tt-word">{defaultEntry.word}</span>
+          <span class="dict-pos" id="tt-pos">{defaultEntry.pos}</span>
+        </div>
+        <div class="dict-note" id="tt-note">{defaultEntry.note}</div>
+        <ol class="dict-defs" id="tt-defs">
+          {defaultEntry.glosses.map((g) => <li>{g}</li>)}
+        </ol>
+      </div>
+    </div>
+
+    <div class="s4c-subtitles">
+      <div class="s4c-sub-cy" id="demo-words">
+        {
+          tokens.map((t) => (
+            <span class="s4c-token-wrap">
+              <button
+                type="button"
+                class:list={['s4c-word', { active: t.entryId === defaultEntry.id }]}
+                data-entry-id={t.entryId}
+              >
+                {t.text}
+              </button>
+              {t.trailingPunct && <span class="s4c-punct">{t.trailingPunct}</span>}
+            </span>
+          ))
+        }
+      </div>
+      <div class="s4c-sub-en" id="demo-en-line">
+        Do you like using subtitles?
+      </div>
+    </div>
+  </div>
+
+  <div class="s4c-bottombar">
+    <div class="s4c-scrubber" aria-hidden="true">
+      <div class="s4c-scrubber-track">
+        <div class="s4c-scrubber-buffered"></div>
+        <div class="s4c-scrubber-played"></div>
+        <div class="s4c-scrubber-marker"></div>
+        <div class="s4c-scrubber-thumb"></div>
+      </div>
+    </div>
+
+    <div class="s4c-controls">
+      <div class="s4c-controls-left" aria-hidden="true">
+        <span class="s4c-ctrl-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </span>
+
+        <span class="s4c-ctrl-icon s4c-ctrl-skip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span class="s4c-skip-num">10</span>
+        </span>
+
+        <span class="s4c-ctrl-icon s4c-ctrl-skip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+          <span class="s4c-skip-num">10</span>
+        </span>
+
+        <span class="s4c-ctrl-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+          </svg>
+        </span>
+
+        <span class="s4c-time">
+          <span class="s4c-time-current">5:01</span>
+          <span class="s4c-time-total"> / 20:12</span>
+        </span>
+      </div>
+
+      <div class="s4c-controls-right">
+        <button
+          type="button"
+          class="s4c-ctrl-btn"
+          id="demo-cc-toggle"
+          aria-pressed="true"
+          title="Toggle English translation"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm2 9v2h5v-2H6zm7 0v2h5v-2h-5zm-7-3v2h3v-2H6zm5 0v2h7v-2h-7z" />
+          </svg>
+        </button>
+
+        <span class="s4c-ctrl-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+            <path d="M8 3v5H3" />
+            <path d="M16 3v5h5" />
+            <path d="M8 21v-5H3" />
+            <path d="M16 21v-5h5" />
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface DemoEntry {
+    id: string;
+    query: string;
+    word: string;
+    pos: string;
+    note?: string;
+    glosses: string[];
+  }
+
+  const LEADING_TAGS_RE = /^\[([^\]]+)\]\s*(.*)$/;
+  const HIDE_DELAY_MS = 160;
+
+  const player = document.getElementById('interactive-demo');
+  const wordsContainer = document.getElementById('demo-words');
+  const tooltip = document.getElementById('demo-tooltip');
+  const queryEl = document.getElementById('tt-query');
+  const wordEl = document.getElementById('tt-word');
+  const posEl = document.getElementById('tt-pos');
+  const noteEl = document.getElementById('tt-note');
+  const defsEl = document.getElementById('tt-defs');
+  const ccToggle = document.getElementById('demo-cc-toggle');
+  const enLine = document.getElementById('demo-en-line');
+
+  const entries: Record<string, DemoEntry> = JSON.parse(
+    player?.dataset.entries ?? '{}',
+  );
+
+  let userInteracted = false;
+  let activeEntryId: string | null = 'isdeitlau';
+  let pinnedEntryId: string | null = null;
+  let hideTimer: number | null = null;
+
+  function getGroupButtons(entryId: string): HTMLButtonElement[] {
+    if (!wordsContainer) return [];
+    return Array.from(
+      wordsContainer.querySelectorAll<HTMLButtonElement>(
+        `.s4c-word[data-entry-id="${entryId}"]`,
+      ),
+    );
+  }
+
+  function positionTooltipForGroup(btns: HTMLButtonElement[]) {
+    if (!player || !tooltip || btns.length === 0) return;
+    const playerRect = player.getBoundingClientRect();
+    let minLeft = Infinity;
+    let maxRight = -Infinity;
+    for (const b of btns) {
+      const r = b.getBoundingClientRect();
+      if (r.left < minLeft) minLeft = r.left;
+      if (r.right > maxRight) maxRight = r.right;
+    }
+
+    const ttWidth = tooltip.offsetWidth;
+    const pad = 16;
+    const groupCenter = (minLeft + maxRight) / 2 - playerRect.left;
+    const minCenter = pad + ttWidth / 2;
+    const maxCenter = playerRect.width - pad - ttWidth / 2;
+    const clampedCenter = Math.max(minCenter, Math.min(maxCenter, groupCenter));
+
+    tooltip.style.left = `${clampedCenter}px`;
+  }
+
+  function renderGlosses(glosses: string[]) {
+    if (!defsEl) return;
+    defsEl.replaceChildren();
+    for (const gloss of glosses) {
+      const li = document.createElement('li');
+      const match = LEADING_TAGS_RE.exec(gloss);
+      if (match) {
+        const tags = match[1]
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+        for (const tag of tags) {
+          const chip = document.createElement('span');
+          chip.className = 'dict-tag';
+          chip.textContent = tag;
+          li.appendChild(chip);
+        }
+        li.appendChild(document.createTextNode(match[2]));
+      } else {
+        li.textContent = gloss;
+      }
+      defsEl.appendChild(li);
+    }
+  }
+
+  function cancelHide() {
+    if (hideTimer !== null) {
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+  }
+
+  function hideTooltip() {
+    cancelHide();
+    activeEntryId = null;
+    pinnedEntryId = null;
+    wordsContainer?.querySelectorAll('.s4c-word.active').forEach((el) => {
+      el.classList.remove('active');
+    });
+    tooltip?.classList.remove('is-visible');
+  }
+
+  function scheduleHide() {
+    if (!userInteracted || pinnedEntryId) return;
+    cancelHide();
+    hideTimer = window.setTimeout(() => {
+      if (!pinnedEntryId) hideTooltip();
+    }, HIDE_DELAY_MS);
+  }
+
+  function showEntry(entryId: string) {
+    const entry = entries[entryId];
+    if (!entry || !wordsContainer || !queryEl || !wordEl || !posEl || !noteEl) {
+      return;
+    }
+
+    cancelHide();
+    activeEntryId = entryId;
+
+    wordsContainer.querySelectorAll('.s4c-word.active').forEach((el) => {
+      el.classList.remove('active');
+    });
+
+    const groupBtns = getGroupButtons(entryId);
+    for (const b of groupBtns) {
+      b.classList.add('active');
+    }
+
+    queryEl.textContent = entry.query;
+    wordEl.textContent = entry.word;
+    posEl.textContent = entry.pos;
+
+    const note = entry.note ?? '';
+    noteEl.textContent = note;
+    noteEl.style.display = note ? 'block' : 'none';
+
+    renderGlosses(entry.glosses);
+    tooltip?.classList.add('is-visible');
+
+    requestAnimationFrame(() => positionTooltipForGroup(groupBtns));
+  }
+
+  wordsContainer?.querySelectorAll<HTMLButtonElement>('.s4c-word').forEach((btn) => {
+    const entryId = btn.dataset.entryId ?? '';
+
+    btn.addEventListener('mouseenter', () => {
+      userInteracted = true;
+      pinnedEntryId = null;
+      showEntry(entryId);
+    });
+
+    btn.addEventListener('mouseleave', () => {
+      scheduleHide();
+    });
+
+    btn.addEventListener('focus', () => {
+      userInteracted = true;
+      showEntry(entryId);
+    });
+
+    btn.addEventListener('blur', () => {
+      scheduleHide();
+    });
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      userInteracted = true;
+      if (pinnedEntryId === entryId) {
+        hideTooltip();
+      } else {
+        pinnedEntryId = entryId;
+        showEntry(entryId);
+      }
+    });
+  });
+
+  tooltip?.addEventListener('mouseenter', () => {
+    cancelHide();
+  });
+
+  tooltip?.addEventListener('mouseleave', () => {
+    scheduleHide();
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!userInteracted) return;
+    const target = e.target as Node | null;
+    if (
+      target &&
+      (tooltip?.contains(target) || wordsContainer?.contains(target))
+    ) {
+      return;
+    }
+    hideTooltip();
+  });
+
+  ccToggle?.addEventListener('click', () => {
+    if (!enLine) return;
+    const isVisible = ccToggle.getAttribute('aria-pressed') === 'true';
+    const next = !isVisible;
+    ccToggle.setAttribute('aria-pressed', String(next));
+    ccToggle.classList.toggle('is-muted', !next);
+    enLine.style.visibility = next ? 'visible' : 'hidden';
+  });
+
+  if (activeEntryId) {
+    positionTooltipForGroup(getGroupButtons(activeEntryId));
+  }
+
+  window.addEventListener('resize', () => {
+    if (activeEntryId) {
+      positionTooltipForGroup(getGroupButtons(activeEntryId));
+    }
+  });
+</script>
+
+<style>
+  .s4c-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 300px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #2c3540;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    user-select: none;
+  }
+
+  /* Top S4C HUD */
+  .s4c-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 24px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 100%);
+    color: #ffffff;
+  }
+
+  .s4c-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .s4c-icon-back {
+    width: 18px;
+    height: 18px;
+    opacity: 0.92;
+  }
+
+  .s4c-topbar-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  .s4c-title {
+    font-size: clamp(0.9rem, 1.8vw, 1.12rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .s4c-topbar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .s4c-icon-history {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Subtitle + tooltip overlay */
+  .s4c-overlay {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 0 14px;
+  }
+
+  .dict-tooltip {
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    align-self: flex-start;
+    width: max-content;
+    min-width: 210px;
+    max-width: min(320px, calc(100% - 32px));
+    margin-bottom: 10px;
+    background: rgba(18, 20, 26, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      left 0.14s ease,
+      opacity 0.12s ease,
+      transform 0.12s ease,
+      visibility 0.12s ease;
+  }
+
+  .dict-tooltip.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Invisible hover bridge between tooltip and subtitle words */
+  .dict-tooltip::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+  }
+
+  .dict-tooltip-header {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--amber);
+    padding: 9px 13px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .dict-tooltip-body {
+    padding: 8px 13px 10px;
+  }
+
+  .dict-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-bottom: 3px;
+  }
+
+  .dict-headword {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .dict-pos {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.07);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .dict-note {
+    font-size: 0.75rem;
+    color: #86efac;
+    margin-bottom: 5px;
+  }
+
+  .dict-defs {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .dict-defs li + li {
+    margin-top: 2px;
+  }
+
+  .dict-defs :global(.dict-tag) {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 0 5px;
+    margin-right: 5px;
+    vertical-align: 1px;
+  }
+
+  .s4c-subtitles {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0 16px;
+    text-align: center;
+  }
+
+  .s4c-sub-cy {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 3px;
+    background: rgba(0, 0, 0, 0.76);
+    padding: 6px 12px;
+    border-radius: 4px;
+  }
+
+  .s4c-token-wrap {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .s4c-word {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: clamp(0.98rem, 2.2vw, 1.32rem);
+    font-weight: 600;
+    line-height: 1.3;
+    padding: 1px 1.5px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+
+  .s4c-punct {
+    color: #ffffff;
+    font-size: clamp(0.98rem, 2.2vw, 1.32rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .s4c-word:hover,
+  .s4c-word:focus-visible,
+  .s4c-word.active {
+    background-color: rgba(248, 165, 27, 0.35);
+    color: #ffffff;
+    text-decoration: underline;
+    text-decoration-color: #f8a51b;
+    text-underline-offset: 3px;
+    outline: none;
+  }
+
+  .s4c-sub-en {
+    background: rgba(0, 0, 0, 0.65);
+    color: #e5e7eb;
+    font-size: clamp(0.8rem, 1.5vw, 0.96rem);
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  /* Bottom S4C HUD */
+  .s4c-bottombar {
+    padding: 18px 18px 14px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+    color: #ffffff;
+  }
+
+  .s4c-scrubber {
+    padding: 6px 0 12px;
+  }
+
+  .s4c-scrubber-track {
+    position: relative;
+    height: 4px;
+    width: 100%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .s4c-scrubber-buffered {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 31%;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  .s4c-scrubber-played {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 25%;
+    border-radius: 999px;
+    background: #f59e0b;
+  }
+
+  .s4c-scrubber-marker {
+    position: absolute;
+    left: 56%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #ef4444;
+    border-radius: 1px;
+  }
+
+  .s4c-scrubber-thumb {
+    position: absolute;
+    left: 25%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #f59e0b;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+  }
+
+  .s4c-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .s4c-controls-left,
+  .s4c-controls-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .s4c-ctrl-icon,
+  .s4c-ctrl-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: #ffffff;
+    opacity: 0.94;
+  }
+
+  .s4c-ctrl-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: opacity 0.12s ease;
+  }
+
+  .s4c-ctrl-btn:hover {
+    opacity: 1;
+  }
+
+  .s4c-ctrl-btn.is-muted {
+    opacity: 0.45;
+  }
+
+  .s4c-ctrl-icon svg,
+  .s4c-ctrl-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .s4c-ctrl-skip svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .s4c-skip-num {
+    position: absolute;
+    font-size: 0.56rem;
+    font-weight: 700;
+    line-height: 1;
+    top: 54%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .s4c-time {
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+  }
+
+  .s4c-time-current {
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  .s4c-time-total {
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  @media (max-width: 560px) {
+    .s4c-player {
+      aspect-ratio: auto;
+      min-height: 330px;
+    }
+
+    .s4c-controls-left,
+    .s4c-controls-right {
+      gap: 12px;
+    }
+
+    .s4c-topbar,
+    .s4c-bottombar {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+  }
+</style>

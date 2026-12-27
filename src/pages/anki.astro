@@ -1,0 +1,166 @@
+---
+import { SITE } from '../config';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Anki Setup Guide"
+  description="How to connect ClicCymraeg to Anki via AnkiConnect to export Welsh flashcards with sentences, translations, screenshots, and audio."
+>
+  <section class="prose-wrap">
+    <div class="container prose">
+      <p class="section-eyebrow">Guide</p>
+      <h1>AnkiConnect Setup Guide</h1>
+      <p class="subtitle">
+        Export flashcards directly from S4C Clic subtitles—complete with the
+        Welsh word, sentence, English translation, video screenshot, and audio
+        clip.
+      </p>
+
+      <h2>1. Install Anki Desktop</h2>
+      <p>
+        Anki export works with the desktop version of{' '}
+        <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">
+          Anki
+        </a>{' '}
+        (Windows, macOS, or Linux). Once cards are added on desktop, they sync
+        normally to AnkiMobile and AnkiDroid via AnkiWeb.
+      </p>
+
+      <h2>2. Install the AnkiConnect Add-on</h2>
+      <ol>
+        <li>Open Anki on your computer.</li>
+        <li>
+          Go to <strong>Tools → Add-ons → Get Add-ons...</strong>
+        </li>
+        <li>
+          Paste the AnkiConnect code below and click <strong>OK</strong>:
+        </li>
+      </ol>
+
+      <div class="code-copy-box">
+        <div>
+          <span class="code-label">AnkiConnect add-on code</span>
+          <code class="code-value" id="anki-code">{SITE.ankiConnectCode}</code>
+        </div>
+        <button type="button" class="btn btn-secondary copy-btn" id="copy-code-btn">
+          Copy code
+        </button>
+      </div>
+
+      <p>
+        Restart Anki after installing the add-on. You can also view the official
+        listing on{' '}
+        <a href={SITE.ankiConnectUrl} target="_blank" rel="noopener noreferrer">
+          AnkiWeb
+        </a>
+        .
+      </p>
+
+      <h2>3. Connect ClicCymraeg to Anki</h2>
+      <ol>
+        <li>Leave Anki running in the background.</li>
+        <li>Click the <strong>ClicCymraeg</strong> toolbar icon in Chrome or Firefox.</li>
+        <li>Open the <strong>Anki</strong> settings section.</li>
+        <li>
+          Confirm the AnkiConnect URL is set to <code>http://127.0.0.1:8765</code>{' '}
+          (the default) and test the connection.
+        </li>
+        <li>
+          Choose your target <strong>Deck</strong>, <strong>Note Type</strong>,
+          and map which fields should receive the word, definition, Welsh
+          sentence, English translation, screenshot, and audio clip.
+        </li>
+      </ol>
+
+      <div class="callout">
+        <p>
+          <strong>Privacy note:</strong> ClicCymraeg sends flashcards directly
+          from your browser to your local AnkiConnect instance on{' '}
+          <code>127.0.0.1:8765</code>. Nothing passes through any external
+          server.
+        </p>
+      </div>
+
+      <h2>Troubleshooting</h2>
+      <ul>
+        <li>
+          <strong>"Could not connect to Anki":</strong> Make sure Anki desktop
+          is currently open—AnkiConnect only runs while Anki is open.
+        </li>
+        <li>
+          <strong>Custom port or CORS issues:</strong> In Anki, open{' '}
+          <strong>Tools → Add-ons → AnkiConnect → Config</strong> and verify{' '}
+          <code>webBindPort</code> is <code>8765</code> and{' '}
+          <code>webCorsOriginList</code> allows your browser/S4C Clic if you
+          changed the defaults.
+        </li>
+        <li>
+          <strong>Still stuck?</strong> Open an issue on{' '}
+          <a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>{' '}
+          or send a report via the feedback form in the extension popup.
+        </li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const btn = document.getElementById('copy-code-btn');
+  const code = document.getElementById('anki-code');
+
+  btn?.addEventListener('click', async () => {
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code.textContent?.trim() ?? '');
+      btn.textContent = 'Copied!';
+      setTimeout(() => {
+        btn.textContent = 'Copy code';
+      }, 1800);
+    } catch {
+      btn.textContent = '2055492159';
+    }
+  });
+</script>
+
+<style>
+  .code-copy-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin: 18px 0 22px;
+  }
+
+  .code-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .code-value {
+    font-size: 1.35rem !important;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    color: var(--amber) !important;
+  }
+
+  .copy-btn {
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+</style>
