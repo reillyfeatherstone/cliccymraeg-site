@@ -1,173 +1,289 @@
 ---
-interface DemoEntry {
-  id: string;
-  query: string;
-  word: string;
-  pos: string;
-  note?: string;
-  glosses: string[];
-}
+import { SITE } from '../config';
+import demoData from '../data/demo-data.json';
 
-interface DemoToken {
-  text: string;
-  entryId: string;
-  trailingPunct?: string;
-}
-
-// Exact definitions from ClicCymraeg/data/base_dict.json and ClicCymraeg/data/custom_dict.json
-const entries: Record<string, DemoEntry> = {
-  'wyt-tin': {
-    id: 'wyt-tin',
-    query: "Wyt ti'n",
-    word: 'wyt ti',
-    pos: 'phrase',
-    glosses: ['[informal] are you, do you'],
-  },
-  hoffi: {
-    id: 'hoffi',
-    query: 'hoffi',
-    word: 'hoffi',
-    pos: 'v',
-    glosses: ['to like'],
-  },
-  defnyddio: {
-    id: 'defnyddio',
-    query: 'defnyddio',
-    word: 'defnyddio',
-    pos: 'v vt',
-    glosses: [
-      'to use, make use of, employ, practise',
-      'to form, prepare, arrange',
-    ],
-  },
-  isdeitlau: {
-    id: 'isdeitlau',
-    query: 'isdeitlau',
-    word: 'isteitl',
-    pos: 'n masc',
-    note: 'plural of isdeitl → alt-of of isteitl',
-    glosses: ['subtitle'],
-  },
-};
-
-const tokens: DemoToken[] = [
-  { text: 'Wyt', entryId: 'wyt-tin' },
-  { text: "ti'n", entryId: 'wyt-tin' },
-  { text: 'hoffi', entryId: 'hoffi' },
-  { text: 'defnyddio', entryId: 'defnyddio' },
-  { text: 'isdeitlau', entryId: 'isdeitlau', trailingPunct: '?' },
-];
-
-const defaultEntry = entries.isdeitlau;
+const initialCue = demoData.cues[0];
+const initialWordIndex = 1; // "enw" in "Fy enw i ydy Hywel Gwynfryn"
+const initialPart = initialCue.parts.filter((p) => p.w)[initialWordIndex];
+const initialLookup = initialPart?.k
+  ? demoData.dict[initialPart.k as keyof typeof demoData.dict]
+  : undefined;
 ---
 
 <div
   class="s4c-player"
   id="interactive-demo"
   role="region"
-  aria-label="S4C Clic subtitle preview"
-  data-entries={JSON.stringify(entries)}
+  aria-label="S4C Clic interactive video demo"
 >
-  <div class="s4c-topbar" aria-hidden="true">
+  <video
+    id="demo-video"
+    class="s4c-video"
+    data-src={SITE.demoVideoUrl}
+    poster="/demo-poster.webp"
+    preload="none"
+    muted
+    playsinline
+  ></video>
+
+  <div class="s4c-topbar">
     <div class="s4c-topbar-left">
-      <svg class="s4c-icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M19 12H5" />
-        <path d="M12 19l-7-7 7-7" />
-      </svg>
-      <span class="s4c-topbar-divider"></span>
-      <span class="s4c-title">Pobol y Cwm</span>
+      <button
+        type="button"
+        class="s4c-topbar-back"
+        id="demo-topbar-back"
+        aria-label="Exit fullscreen"
+        title="Exit fullscreen"
+      >
+        <svg class="s4c-icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <span class="s4c-topbar-divider" aria-hidden="true"></span>
+      <span class="s4c-title">Hywel Gwynfryn</span>
     </div>
-    <div class="s4c-topbar-right">
-      <svg class="s4c-icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button
+      type="button"
+      class="s4c-history-btn"
+      id="demo-history-btn"
+      aria-expanded="false"
+      title="Subtitle history (H)"
+    >
+      <svg class="s4c-icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
         <path d="M3 3v5h5" />
         <path d="M12 7v5l3 2" />
       </svg>
       <span>History</span>
-    </div>
+    </button>
   </div>
 
-  <div class="s4c-overlay">
-    <div class="dict-tooltip is-visible" id="demo-tooltip" role="status" aria-live="polite">
-      <div class="dict-tooltip-header" id="tt-query">{defaultEntry.query}</div>
-      <div class="dict-tooltip-body">
-        <div class="dict-meta">
-          <span class="dict-headword" id="tt-word">{defaultEntry.word}</span>
-          <span class="dict-pos" id="tt-pos">{defaultEntry.pos}</span>
-        </div>
-        <div class="dict-note" id="tt-note">{defaultEntry.note}</div>
-        <ol class="dict-defs" id="tt-defs">
-          {defaultEntry.glosses.map((g) => <li>{g}</li>)}
-        </ol>
-      </div>
+  <div class="s4c-overlay" id="demo-stage">
+    <div class="s4c-hint-label" id="demo-hover-label" aria-hidden="true">
+      Hover any Welsh word
     </div>
 
-    <div class="s4c-subtitles">
-      <div class="s4c-sub-cy" id="demo-words">
-        {
-          tokens.map((t) => (
-            <span class="s4c-token-wrap">
-              <button
-                type="button"
-                class:list={['s4c-word', { active: t.entryId === defaultEntry.id }]}
-                data-entry-id={t.entryId}
-              >
-                {t.text}
-              </button>
-              {t.trailingPunct && <span class="s4c-punct">{t.trailingPunct}</span>}
-            </span>
-          ))
-        }
+    <div class="s4c-subtitles" id="demo-subtitles">
+      <div class="s4c-sub-cy-wrap">
+        <div class="s4c-sub-cy" id="demo-words">
+          {
+            (() => {
+              let wordIdx = 0;
+              return initialCue.parts.map((part) => {
+                if (!part.w) {
+                  return <span class="s4c-punct">{part.t}</span>;
+                }
+                const idx = wordIdx++;
+                return (
+                  <button
+                    type="button"
+                    class="s4c-word"
+                    data-word-idx={idx}
+                    data-k={part.k ?? ''}
+                    data-s={part.s ?? 1}
+                  >
+                    {part.t}
+                  </button>
+                );
+              });
+            })()
+          }
+        </div>
+        <div class="s4c-hover-hint" id="demo-hover-hint" aria-hidden="true">
+          <svg class="s4c-hint-hand" viewBox="0 0 24 24" fill="rgba(0, 0, 0, 0.58)" stroke="rgba(255, 255, 255, 0.45)" stroke-width="0.7" stroke-linejoin="round">
+            <path d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0V10h.5a1.5 1.5 0 0 1 1.5 1.5v.3h.5a1.5 1.5 0 0 1 1.5 1.5v.4h.4A1.6 1.6 0 0 1 18 15.3V17a5 5 0 0 1-5 5h-1.8a5 5 0 0 1-4.1-2.1l-2.4-3.5a1.4 1.4 0 0 1 2.1-1.8L9 16.5v-5Z" />
+          </svg>
+        </div>
       </div>
       <div class="s4c-sub-en" id="demo-en-line">
-        Do you like using subtitles?
+        {initialCue.en}
       </div>
     </div>
   </div>
 
+  <div class="dict-tooltip" id="demo-tooltip" role="status" aria-live="polite">
+    <div class="dict-tooltip-header" id="tt-query">{initialLookup?.q ?? 'enw'}</div>
+    <div class="dict-tooltip-body" id="tt-body">
+      {
+        initialLookup?.e.map((entry) => (
+          <div class="dict-entry">
+            <div class="dict-meta">
+              <span class="dict-headword">{entry.w}</span>
+              {entry.p && <span class="dict-pos">{entry.p}</span>}
+            </div>
+            {'n' in entry && entry.n && <div class="dict-note">{entry.n}</div>}
+            <ol class="dict-defs">
+              {entry.g.map((g) => (
+                <li>{g}</li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+    <div class="dict-tooltip-footer" id="tt-footer" hidden>
+      <button type="button" class="dict-translate-btn" id="tt-translate-btn">
+        Show English sentence
+      </button>
+      <div class="dict-translation" id="tt-translation" hidden></div>
+    </div>
+  </div>
+
+  <aside class="s4c-subs-modal" id="demo-subs-modal" aria-hidden="true" aria-label="Subtitles" inert>
+    <button
+      type="button"
+      class="s4c-subs-done"
+      id="demo-subs-done"
+      aria-label="Close subtitles menu"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+    </button>
+
+    <div class="s4c-subs-panel">
+      <div class="s4c-subs-heading">Subtitles</div>
+      <div class="s4c-subs-options" id="demo-subs-options" role="radiogroup" aria-label="Subtitles">
+        <button type="button" class="s4c-subs-opt" data-sub-mode="off" role="radio" aria-checked="false">
+          <span>Subtitles off</span>
+          <span class="s4c-subs-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+        </button>
+        <button type="button" class="s4c-subs-opt" data-sub-mode="en" role="radio" aria-checked="false">
+          <span>English</span>
+          <span class="s4c-subs-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+        </button>
+        <button type="button" class="s4c-subs-opt" data-sub-mode="cy" role="radio" aria-checked="false">
+          <span>Welsh</span>
+          <span class="s4c-subs-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+        </button>
+        <button type="button" class="s4c-subs-opt is-selected" data-sub-mode="both" role="radio" aria-checked="true">
+          <span>Welsh + English</span>
+          <span class="s4c-subs-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="s4c-history-drawer" id="demo-history-drawer" aria-hidden="true" inert>
+    <div class="s4c-history-head">
+      <div class="s4c-history-title-wrap">
+        <span>Recent subtitles</span>
+        <span class="s4c-history-count" id="demo-history-count">0</span>
+      </div>
+      <div class="s4c-history-actions">
+        <button type="button" class="s4c-history-mode" id="demo-history-mode" title="Switch hover mode">
+          Hover: Off
+        </button>
+        <button type="button" class="s4c-history-close" id="demo-history-close" aria-label="Close history" title="Close (H)">
+          ×
+        </button>
+      </div>
+    </div>
+    <div class="s4c-history-hint" id="demo-history-hint">
+      Hover off · Click a line to jump
+    </div>
+    <div class="s4c-history-list" id="demo-history-list"></div>
+  </aside>
+
   <div class="s4c-bottombar">
-    <div class="s4c-scrubber" aria-hidden="true">
+    <div
+      class="s4c-scrubber"
+      id="demo-scrubber"
+      role="slider"
+      tabindex="0"
+      aria-label="Seek video"
+      aria-valuemin="0"
+      aria-valuemax="345"
+      aria-valuenow="0"
+    >
       <div class="s4c-scrubber-track">
-        <div class="s4c-scrubber-buffered"></div>
-        <div class="s4c-scrubber-played"></div>
-        <div class="s4c-scrubber-marker"></div>
-        <div class="s4c-scrubber-thumb"></div>
+        <div class="s4c-scrubber-buffered" id="demo-buffered"></div>
+        <div class="s4c-scrubber-played" id="demo-played"></div>
+        <div class="s4c-scrubber-thumb" id="demo-thumb"></div>
       </div>
     </div>
 
     <div class="s4c-controls">
-      <div class="s4c-controls-left" aria-hidden="true">
-        <span class="s4c-ctrl-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor">
+      <div class="s4c-controls-left">
+        <button
+          type="button"
+          class="s4c-ctrl-btn"
+          id="demo-play-btn"
+          aria-label="Play"
+          title="Play / Pause"
+        >
+          <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
           </svg>
-        </span>
+          <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display: none">
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
+        </button>
 
-        <span class="s4c-ctrl-icon s4c-ctrl-skip">
+        <button
+          type="button"
+          class="s4c-ctrl-btn s4c-ctrl-skip"
+          id="demo-back-btn"
+          aria-label="Back 10 seconds"
+          title="Back 10s"
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
           </svg>
           <span class="s4c-skip-num">10</span>
-        </span>
+        </button>
 
-        <span class="s4c-ctrl-icon s4c-ctrl-skip">
+        <button
+          type="button"
+          class="s4c-ctrl-btn s4c-ctrl-skip"
+          id="demo-fwd-btn"
+          aria-label="Forward 10 seconds"
+          title="Forward 10s"
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
             <path d="M21 3v5h-5" />
           </svg>
           <span class="s4c-skip-num">10</span>
-        </span>
+        </button>
 
-        <span class="s4c-ctrl-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor">
+        <button
+          type="button"
+          class="s4c-ctrl-btn"
+          id="demo-mute-btn"
+          aria-label="Unmute"
+          title="Mute / Unmute"
+        >
+          <svg id="icon-vol-on" viewBox="0 0 24 24" fill="currentColor" style="display: none">
             <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
           </svg>
-        </span>
+          <svg id="icon-vol-off" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z" />
+          </svg>
+        </button>
 
         <span class="s4c-time">
-          <span class="s4c-time-current">5:01</span>
-          <span class="s4c-time-total"> / 20:12</span>
+          <span class="s4c-time-current" id="demo-time-cur">0:00</span>
+          <span class="s4c-time-total" id="demo-time-dur"> / 5:45</span>
         </span>
       </div>
 
@@ -176,112 +292,421 @@ const defaultEntry = entries.isdeitlau;
           type="button"
           class="s4c-ctrl-btn"
           id="demo-cc-toggle"
-          aria-pressed="true"
-          title="Toggle English translation"
+          aria-expanded="false"
+          title="Subtitles"
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm2 9v2h5v-2H6zm7 0v2h5v-2h-5zm-7-3v2h3v-2H6zm5 0v2h7v-2h-7z" />
           </svg>
         </button>
 
-        <span class="s4c-ctrl-icon" aria-hidden="true">
+        <button
+          type="button"
+          class="s4c-ctrl-btn"
+          id="demo-fs-btn"
+          aria-label="Fullscreen"
+          title="Fullscreen"
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
             <path d="M8 3v5H3" />
             <path d="M16 3v5h5" />
             <path d="M8 21v-5H3" />
             <path d="M16 21v-5h5" />
           </svg>
-        </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="demo-controls-below" aria-label="Demo subtitle and extension settings">
+  <div class="sub-mode-bar" id="demo-sub-bar" role="group" aria-label="Subtitle language">
+    <button type="button" class="sub-mode-btn" data-sub-mode="cy" aria-pressed="false">
+      Welsh
+    </button>
+    <button type="button" class="sub-mode-btn is-active" data-sub-mode="both" aria-pressed="true">
+      Welsh + English
+    </button>
+    <button type="button" class="sub-mode-btn" data-sub-mode="en" aria-pressed="false">
+      English
+    </button>
+  </div>
+
+  <div class="demo-settings">
+    <div class="setting-row setting-row--toggle">
+      <label class="setting-row-info" for="set-rewind">
+        <span class="setting-row-label">Rewind after hover</span>
+        <span class="setting-row-desc">Rewind when you move off a word to automatically hear the word again in context.</span>
+      </label>
+      <input type="checkbox" id="set-rewind" class="setting-checkbox" checked />
+    </div>
+
+    <div class="setting-row" id="set-rewind-row">
+      <label class="setting-row-info" for="set-rewind-mode">
+        <span class="setting-row-label">Rewind amount</span>
+        <span class="setting-row-desc">How far to rewind: back to the start of the current subtitle line, or by a set number of seconds.</span>
+      </label>
+      <select id="set-rewind-mode" class="setting-select">
+        <option value="line-start" selected>Start of line</option>
+        <option value="0.5">0.5s</option>
+        <option value="1">1s</option>
+        <option value="2">2s</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <label class="setting-row-info" for="set-history-hover">
+        <span class="setting-row-label">History hover</span>
+        <span class="setting-row-desc">Choose what appears when you hover subtitles inside the History drawer.</span>
+      </label>
+      <select id="set-history-hover" class="setting-select">
+        <option value="word">Word</option>
+        <option value="sentence">Sentence</option>
+        <option value="off" selected>Off</option>
+      </select>
+    </div>
+
+    <div class="shortcuts-list" aria-label="Keyboard shortcuts">
+      <div class="shortcuts-heading">Keyboard shortcuts</div>
+      <div class="shortcuts-col">
+        <div class="shortcut-row"><kbd>R</kbd><span>Replay current subtitle line</span></div>
+        <div class="shortcut-row"><kbd>A</kbd><span>Jump to previous line</span></div>
+        <div class="shortcut-row"><kbd>D</kbd><span>Jump to next line</span></div>
+      </div>
+      <div class="shortcuts-col">
+        <div class="shortcut-row"><kbd>C</kbd><span>Toggle Welsh subtitles</span></div>
+        <div class="shortcut-row"><kbd>E</kbd><span>Toggle English subtitles</span></div>
+        <div class="shortcut-row"><kbd>H</kbd><span>Open subtitle history drawer</span></div>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  interface DemoEntry {
-    id: string;
-    query: string;
-    word: string;
-    pos: string;
-    note?: string;
-    glosses: string[];
+  import demoData from '../data/demo-data.json';
+
+  interface DictEntry {
+    w: string;
+    p: string;
+    n?: string;
+    g: string[];
   }
+
+  interface DictLookup {
+    q: string;
+    e: DictEntry[];
+  }
+
+  interface CuePart {
+    t: string;
+    w?: number;
+    k?: string;
+    s?: number;
+  }
+
+  interface Cue {
+    start: number;
+    end: number;
+    cy: string;
+    en: string;
+    parts: CuePart[];
+  }
+
+  const cues = demoData.cues as Cue[];
+  const dict = demoData.dict as Record<string, DictLookup>;
 
   const LEADING_TAGS_RE = /^\[([^\]]+)\]\s*(.*)$/;
   const HIDE_DELAY_MS = 160;
+  const CONTROLS_HIDE_DELAY_MS = 1000;
 
-  const player = document.getElementById('interactive-demo');
-  const wordsContainer = document.getElementById('demo-words');
-  const tooltip = document.getElementById('demo-tooltip');
-  const queryEl = document.getElementById('tt-query');
-  const wordEl = document.getElementById('tt-word');
-  const posEl = document.getElementById('tt-pos');
-  const noteEl = document.getElementById('tt-note');
-  const defsEl = document.getElementById('tt-defs');
-  const ccToggle = document.getElementById('demo-cc-toggle');
-  const enLine = document.getElementById('demo-en-line');
+  const player = document.getElementById('interactive-demo') as HTMLElement | null;
+  const video = document.getElementById('demo-video') as HTMLVideoElement | null;
+  const stage = document.getElementById('demo-stage') as HTMLElement | null;
+  const topBar = player?.querySelector('.s4c-topbar') as HTMLElement | null;
+  const bottomBar = player?.querySelector('.s4c-bottombar') as HTMLElement | null;
+  const subtitlesBox = document.getElementById('demo-subtitles') as HTMLElement | null;
+  const wordsContainer = document.getElementById('demo-words') as HTMLElement | null;
+  const enLine = document.getElementById('demo-en-line') as HTMLElement | null;
+  const tooltip = document.getElementById('demo-tooltip') as HTMLElement | null;
+  const hoverHint = document.getElementById('demo-hover-hint') as HTMLElement | null;
+  const hoverLabel = document.getElementById('demo-hover-label') as HTMLElement | null;
+  const queryEl = document.getElementById('tt-query') as HTMLElement | null;
+  const bodyEl = document.getElementById('tt-body') as HTMLElement | null;
+  const footerEl = document.getElementById('tt-footer') as HTMLElement | null;
+  const translateBtn = document.getElementById('tt-translate-btn') as HTMLButtonElement | null;
+  const translationBox = document.getElementById('tt-translation') as HTMLElement | null;
 
-  const entries: Record<string, DemoEntry> = JSON.parse(
-    player?.dataset.entries ?? '{}',
-  );
+  const playBtn = document.getElementById('demo-play-btn') as HTMLButtonElement | null;
+  const iconPlay = document.getElementById('icon-play') as SVGElement | null;
+  const iconPause = document.getElementById('icon-pause') as SVGElement | null;
+  const backBtn = document.getElementById('demo-back-btn') as HTMLButtonElement | null;
+  const fwdBtn = document.getElementById('demo-fwd-btn') as HTMLButtonElement | null;
+  const muteBtn = document.getElementById('demo-mute-btn') as HTMLButtonElement | null;
+  const iconVolOn = document.getElementById('icon-vol-on') as SVGElement | null;
+  const iconVolOff = document.getElementById('icon-vol-off') as SVGElement | null;
+  const ccToggle = document.getElementById('demo-cc-toggle') as HTMLButtonElement | null;
+  const fsBtn = document.getElementById('demo-fs-btn') as HTMLButtonElement | null;
+  const topbarBackBtn = document.getElementById('demo-topbar-back') as HTMLButtonElement | null;
+
+  const scrubber = document.getElementById('demo-scrubber') as HTMLElement | null;
+  const playedBar = document.getElementById('demo-played') as HTMLElement | null;
+  const bufferedBar = document.getElementById('demo-buffered') as HTMLElement | null;
+  const thumb = document.getElementById('demo-thumb') as HTMLElement | null;
+  const timeCur = document.getElementById('demo-time-cur') as HTMLElement | null;
+  const timeDur = document.getElementById('demo-time-dur') as HTMLElement | null;
+
+  const historyBtn = document.getElementById('demo-history-btn') as HTMLButtonElement | null;
+  const historyDrawer = document.getElementById('demo-history-drawer') as HTMLElement | null;
+  const historyClose = document.getElementById('demo-history-close') as HTMLButtonElement | null;
+  const historyList = document.getElementById('demo-history-list') as HTMLElement | null;
+  const historyCount = document.getElementById('demo-history-count') as HTMLElement | null;
+  const historyModeBtn = document.getElementById('demo-history-mode') as HTMLButtonElement | null;
+  const historyHint = document.getElementById('demo-history-hint') as HTMLElement | null;
+
+  const subsModal = document.getElementById('demo-subs-modal') as HTMLElement | null;
+  const subsDoneBtn = document.getElementById('demo-subs-done') as HTMLButtonElement | null;
+  const subsOptions = document.getElementById('demo-subs-options') as HTMLElement | null;
+
+  const subBar = document.getElementById('demo-sub-bar') as HTMLElement | null;
+  const setRewind = document.getElementById('set-rewind') as HTMLInputElement | null;
+  const setRewindRow = document.getElementById('set-rewind-row') as HTMLElement | null;
+  const setRewindMode = document.getElementById('set-rewind-mode') as HTMLSelectElement | null;
+  const setHistoryHover = document.getElementById('set-history-hover') as HTMLSelectElement | null;
+
+  type HistoryHoverMode = 'word' | 'sentence' | 'off';
+  type SubtitleMode = 'off' | 'en' | 'cy' | 'both';
+  type RewindMode = 'line-start' | '0.5' | '1' | '2';
+  const HISTORY_MODES: HistoryHoverMode[] = ['word', 'sentence', 'off'];
+  const MAX_HISTORY_ITEMS = 20;
 
   let userInteracted = false;
-  let activeEntryId: string | null = 'isdeitlau';
-  let pinnedEntryId: string | null = null;
+  let hasStartedPlayback = false;
+  let currentCueIdx = 0;
+  let subtitleMode: SubtitleMode = 'both';
+  let rewindOnHoverLeave = true;
+  let rewindMode: RewindMode = 'line-start';
+  let subsModalOpen = false;
+  let pausedBySubsModal = false;
+  let autoUnmutedOnce = false;
+  let tooltipEnglishText = '';
+  let tooltipEnglishExpanded = false;
+  let activeBtns: HTMLButtonElement[] = [];
+  let pinnedBtn: HTMLButtonElement | null = null;
   let hideTimer: number | null = null;
+  let controlsHideTimer: number | null = null;
+  let pausedByHover = false;
+  let justDismissedTooltip = false;
+  let isScrubbing = false;
+  let mediaInitPromise: Promise<void> | null = null;
+  let historyOpen = false;
+  let historyHoverMode: HistoryHoverMode = 'off';
+  let lastHistorySig = '';
+  let pendingHistoryRender = false;
 
-  function getGroupButtons(entryId: string): HTMLButtonElement[] {
-    if (!wordsContainer) return [];
-    return Array.from(
-      wordsContainer.querySelectorAll<HTMLButtonElement>(
-        `.s4c-word[data-entry-id="${entryId}"]`,
-      ),
-    );
+  async function ensureMediaLoaded(startTime = 0): Promise<void> {
+    if (!video) return;
+    if (mediaInitPromise) return mediaInitPromise;
+
+    const mediaUrl = video.dataset.src ?? '';
+    if (!mediaUrl) return;
+
+    mediaInitPromise = (async () => {
+      try {
+        if (mediaUrl.endsWith('.m3u8')) {
+          const { default: Hls } = await import('hls.js');
+          if (Hls.isSupported()) {
+            const hls = new Hls({
+              startPosition: startTime,
+              maxBufferLength: 12,
+              maxMaxBufferLength: 15,
+              backBufferLength: 30,
+            });
+            await new Promise<void>((resolve, reject) => {
+              let settled = false;
+              hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+                hls.loadSource(mediaUrl);
+              });
+              hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                if (!settled) {
+                  settled = true;
+                  resolve();
+                }
+              });
+              hls.on(Hls.Events.ERROR, (_evt, data) => {
+                if (data.fatal) {
+                  console.error('[demo-hls]', data);
+                  hls.destroy();
+                  mediaInitPromise = null;
+                  if (!settled) {
+                    settled = true;
+                    reject(new Error(data.details));
+                  }
+                }
+              });
+              hls.attachMedia(video);
+            });
+            return;
+          }
+          if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = mediaUrl;
+            return;
+          }
+        }
+        video.src = mediaUrl;
+      } catch (err) {
+        console.error('[demo-media] init failed:', err);
+        mediaInitPromise = null;
+        throw err;
+      }
+    })();
+
+    return mediaInitPromise;
   }
 
-  function positionTooltipForGroup(btns: HTMLButtonElement[]) {
-    if (!player || !tooltip || btns.length === 0) return;
+  function formatTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const total = Math.floor(sec);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function getSpanButtons(btn: HTMLButtonElement): HTMLButtonElement[] {
+    const span = Math.max(1, Number(btn.dataset.s || '1'));
+    const container = btn.parentElement;
+    if (span === 1 || !container) return [btn];
+    const startIdx = Number(btn.dataset.wordIdx ?? '-1');
+    if (startIdx < 0) return [btn];
+
+    const all = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('.s4c-word'),
+    );
+    return all.slice(startIdx, startIdx + span);
+  }
+
+  function positionTooltipForElements(els: HTMLElement[]) {
+    if (!player || !tooltip || els.length === 0) return;
     const playerRect = player.getBoundingClientRect();
     let minLeft = Infinity;
     let maxRight = -Infinity;
-    for (const b of btns) {
-      const r = b.getBoundingClientRect();
+    let minTop = Infinity;
+    let maxBottom = -Infinity;
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
       if (r.left < minLeft) minLeft = r.left;
       if (r.right > maxRight) maxRight = r.right;
+      if (r.top < minTop) minTop = r.top;
+      if (r.bottom > maxBottom) maxBottom = r.bottom;
+    }
+
+    const isSubtitleWord = Boolean(subtitlesBox && subtitlesBox.contains(els[0]));
+    const anchorTop = isSubtitleWord && subtitlesBox
+      ? Math.min(minTop, subtitlesBox.getBoundingClientRect().top)
+      : minTop;
+
+    const pad = window.innerWidth <= 640 ? 8 : 12;
+    const gap = 8;
+    const spaceAbove = anchorTop - playerRect.top - pad;
+    const spaceBelow = playerRect.bottom - maxBottom - pad;
+
+    const defaultMaxH = window.innerWidth <= 640 ? 140 : 220;
+    const placeAbove = isSubtitleWord || spaceAbove >= spaceBelow;
+
+    if (placeAbove) {
+      const avail = Math.max(56, Math.floor(spaceAbove - gap));
+      tooltip.style.maxHeight = `${Math.min(defaultMaxH, avail)}px`;
+    } else {
+      const avail = Math.max(56, Math.floor(spaceBelow - gap));
+      tooltip.style.maxHeight = `${Math.min(defaultMaxH, avail)}px`;
     }
 
     const ttWidth = tooltip.offsetWidth;
-    const pad = 16;
-    const groupCenter = (minLeft + maxRight) / 2 - playerRect.left;
+    const ttHeight = tooltip.offsetHeight;
+
+    const center = (minLeft + maxRight) / 2 - playerRect.left;
     const minCenter = pad + ttWidth / 2;
     const maxCenter = playerRect.width - pad - ttWidth / 2;
-    const clampedCenter = Math.max(minCenter, Math.min(maxCenter, groupCenter));
+    const clampedX = Math.max(minCenter, Math.min(maxCenter, center));
 
-    tooltip.style.left = `${clampedCenter}px`;
+    let top: number;
+    if (placeAbove) {
+      top = anchorTop - playerRect.top - ttHeight - gap;
+    } else {
+      top = Math.min(
+        playerRect.height - ttHeight - pad,
+        maxBottom - playerRect.top + gap,
+      );
+    }
+
+    tooltip.style.left = `${clampedX}px`;
+    tooltip.style.top = `${Math.max(pad, top)}px`;
   }
 
-  function renderGlosses(glosses: string[]) {
-    if (!defsEl) return;
-    defsEl.replaceChildren();
-    for (const gloss of glosses) {
-      const li = document.createElement('li');
-      const match = LEADING_TAGS_RE.exec(gloss);
-      if (match) {
-        const tags = match[1]
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean);
-        for (const tag of tags) {
-          const chip = document.createElement('span');
-          chip.className = 'dict-tag';
-          chip.textContent = tag;
-          li.appendChild(chip);
-        }
-        li.appendChild(document.createTextNode(match[2]));
-      } else {
-        li.textContent = gloss;
+  function renderLookup(query: string, lookup: DictLookup | undefined) {
+    if (!queryEl || !bodyEl) return;
+    queryEl.textContent = lookup?.q ?? query;
+    bodyEl.replaceChildren();
+
+    if (!lookup || lookup.e.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'dict-empty';
+      empty.textContent = 'No definition found';
+      bodyEl.appendChild(empty);
+      return;
+    }
+
+    for (const entry of lookup.e) {
+      const card = document.createElement('div');
+      card.className = 'dict-entry';
+
+      const meta = document.createElement('div');
+      meta.className = 'dict-meta';
+
+      const head = document.createElement('span');
+      head.className = 'dict-headword';
+      head.textContent = entry.w;
+      meta.appendChild(head);
+
+      if (entry.p) {
+        const pos = document.createElement('span');
+        pos.className = 'dict-pos';
+        pos.textContent = entry.p;
+        meta.appendChild(pos);
       }
-      defsEl.appendChild(li);
+
+      card.appendChild(meta);
+
+      if (entry.n) {
+        const note = document.createElement('div');
+        note.className = 'dict-note';
+        note.textContent = entry.n;
+        card.appendChild(note);
+      }
+
+      const ol = document.createElement('ol');
+      ol.className = 'dict-defs';
+      for (const gloss of entry.g) {
+        const li = document.createElement('li');
+        const match = LEADING_TAGS_RE.exec(gloss);
+        if (match) {
+          const tags = match[1]
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean);
+          for (const tag of tags) {
+            const chip = document.createElement('span');
+            chip.className = 'dict-tag';
+            chip.textContent = tag;
+            li.appendChild(chip);
+          }
+          li.appendChild(document.createTextNode(match[2]));
+        } else {
+          li.textContent = gloss;
+        }
+        ol.appendChild(li);
+      }
+      card.appendChild(ol);
+      bodyEl.appendChild(card);
     }
   }
 
@@ -292,63 +717,155 @@ const defaultEntry = entries.isdeitlau;
     }
   }
 
-  function hideTooltip() {
-    cancelHide();
-    activeEntryId = null;
-    pinnedEntryId = null;
-    wordsContainer?.querySelectorAll('.s4c-word.active').forEach((el) => {
-      el.classList.remove('active');
-    });
-    tooltip?.classList.remove('is-visible');
-  }
-
-  function scheduleHide() {
-    if (!userInteracted || pinnedEntryId) return;
-    cancelHide();
-    hideTimer = window.setTimeout(() => {
-      if (!pinnedEntryId) hideTooltip();
-    }, HIDE_DELAY_MS);
-  }
-
-  function showEntry(entryId: string) {
-    const entry = entries[entryId];
-    if (!entry || !wordsContainer || !queryEl || !wordEl || !posEl || !noteEl) {
+  function syncTooltipFooter() {
+    if (!footerEl || !translateBtn || !translationBox) return;
+    const showFooter = subtitleMode === 'cy' && Boolean(tooltipEnglishText);
+    footerEl.hidden = !showFooter;
+    if (!showFooter) {
+      translationBox.hidden = true;
+      translationBox.textContent = '';
       return;
     }
 
+    translateBtn.textContent = tooltipEnglishExpanded
+      ? 'Hide English sentence'
+      : 'Show English sentence';
+    translationBox.hidden = !tooltipEnglishExpanded;
+    translationBox.textContent = tooltipEnglishExpanded ? tooltipEnglishText : '';
+  }
+
+  function hideTooltip(resumeIfHoverPaused = true) {
     cancelHide();
-    activeEntryId = entryId;
+    pinnedBtn = null;
+    tooltipEnglishExpanded = false;
+    tooltipEnglishText = '';
+    syncTooltipFooter();
+    for (const b of activeBtns) {
+      b.classList.remove('active');
+    }
+    activeBtns = [];
+    tooltip?.classList.remove('is-visible');
 
-    wordsContainer.querySelectorAll('.s4c-word.active').forEach((el) => {
-      el.classList.remove('active');
-    });
+    const shouldResume = resumeIfHoverPaused && pausedByHover;
+    pausedByHover = false;
 
-    const groupBtns = getGroupButtons(entryId);
-    for (const b of groupBtns) {
+    if (shouldResume && video && video.paused) {
+      if (rewindOnHoverLeave) {
+        if (rewindMode === 'line-start') {
+          if (currentCueIdx >= 0 && currentCueIdx < cues.length) {
+            video.currentTime = cues[currentCueIdx].start + 0.02;
+          }
+        } else {
+          const secs = Number(rewindMode);
+          if (Number.isFinite(secs)) {
+            video.currentTime = Math.max(0, video.currentTime - secs);
+          }
+        }
+        syncProgress();
+      }
+      void video.play().catch(() => {});
+    }
+  }
+
+  function scheduleHide() {
+    if (!userInteracted || pinnedBtn) return;
+    cancelHide();
+    hideTimer = window.setTimeout(() => {
+      if (!pinnedBtn) hideTooltip(true);
+    }, HIDE_DELAY_MS);
+  }
+
+  let demoTriedDispatched = false;
+  let hoverHintDismissed = false;
+
+  function syncHoverHintVisibility() {
+    const showCy = subtitleMode === 'cy' || subtitleMode === 'both';
+    const hidden = hoverHintDismissed || !showCy || currentCueIdx < 0;
+    hoverHint?.classList.toggle('is-hidden', hidden);
+    hoverLabel?.classList.toggle('is-hidden', hidden);
+  }
+
+  function dismissHoverHint() {
+    hoverHintDismissed = true;
+    syncHoverHintVisibility();
+    if (!demoTriedDispatched) {
+      demoTriedDispatched = true;
+      window.dispatchEvent(new CustomEvent('cliccymraeg:demo-tried'));
+    }
+  }
+
+  function showForButton(btn: HTMLButtonElement, pauseVideo: boolean, englishSentence?: string) {
+    dismissHoverHint();
+    cancelHide();
+
+    if (pauseVideo && video && !video.paused) {
+      video.pause();
+      pausedByHover = true;
+    }
+
+    for (const prev of activeBtns) {
+      prev.classList.remove('active');
+    }
+
+    const group = getSpanButtons(btn);
+    activeBtns = group;
+    for (const b of group) {
       b.classList.add('active');
     }
 
-    queryEl.textContent = entry.query;
-    wordEl.textContent = entry.word;
-    posEl.textContent = entry.pos;
+    const key = btn.dataset.k ?? '';
+    const lookup = key ? dict[key] : undefined;
+    renderLookup(btn.textContent ?? '', lookup);
 
-    const note = entry.note ?? '';
-    noteEl.textContent = note;
-    noteEl.style.display = note ? 'block' : 'none';
+    const nextEnglish =
+      englishSentence ??
+      (currentCueIdx >= 0 && currentCueIdx < cues.length
+        ? cues[currentCueIdx].en
+        : '');
+    if (nextEnglish !== tooltipEnglishText) {
+      tooltipEnglishExpanded = false;
+      tooltipEnglishText = nextEnglish;
+    }
+    syncTooltipFooter();
 
-    renderGlosses(entry.glosses);
     tooltip?.classList.add('is-visible');
 
-    requestAnimationFrame(() => positionTooltipForGroup(groupBtns));
+    requestAnimationFrame(() => positionTooltipForElements(group));
   }
 
-  wordsContainer?.querySelectorAll<HTMLButtonElement>('.s4c-word').forEach((btn) => {
-    const entryId = btn.dataset.entryId ?? '';
+  function showSentenceTooltip(row: HTMLElement, english: string) {
+    if (!queryEl || !bodyEl) return;
+    cancelHide();
+    tooltipEnglishText = '';
+    tooltipEnglishExpanded = false;
+    syncTooltipFooter();
 
+    if (video && !video.paused) {
+      video.pause();
+      pausedByHover = true;
+    }
+
+    for (const prev of activeBtns) {
+      prev.classList.remove('active');
+    }
+    activeBtns = [];
+
+    queryEl.textContent = 'English translation';
+    bodyEl.replaceChildren();
+    const div = document.createElement('div');
+    div.className = 'dict-sentence';
+    div.textContent = english || 'No English subtitle available';
+    bodyEl.appendChild(div);
+
+    tooltip?.classList.add('is-visible');
+    requestAnimationFrame(() => positionTooltipForElements([row]));
+  }
+
+  function attachWordListeners(btn: HTMLButtonElement) {
     btn.addEventListener('mouseenter', () => {
       userInteracted = true;
-      pinnedEntryId = null;
-      showEntry(entryId);
+      pinnedBtn = null;
+      showForButton(btn, true);
     });
 
     btn.addEventListener('mouseleave', () => {
@@ -357,7 +874,7 @@ const defaultEntry = entries.isdeitlau;
 
     btn.addEventListener('focus', () => {
       userInteracted = true;
-      showEntry(entryId);
+      showForButton(btn, true);
     });
 
     btn.addEventListener('blur', () => {
@@ -367,53 +884,889 @@ const defaultEntry = entries.isdeitlau;
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       userInteracted = true;
-      if (pinnedEntryId === entryId) {
-        hideTooltip();
+      if (pinnedBtn === btn) {
+        hideTooltip(true);
       } else {
-        pinnedEntryId = entryId;
-        showEntry(entryId);
+        pinnedBtn = btn;
+        showForButton(btn, true);
       }
+    });
+  }
+
+  function applySubtitleVisibility() {
+    if (!wordsContainer || !enLine || !subtitlesBox) return;
+    if (currentCueIdx < 0 || currentCueIdx >= cues.length) {
+      subtitlesBox.style.visibility = 'hidden';
+      syncHoverHintVisibility();
+      return;
+    }
+
+    const cue = cues[currentCueIdx];
+    const showCy = subtitleMode === 'cy' || subtitleMode === 'both';
+    const showEn = subtitleMode === 'en' || subtitleMode === 'both';
+    const cyWrap = wordsContainer.parentElement;
+    if (cyWrap) cyWrap.style.display = showCy ? 'inline-flex' : 'none';
+
+    enLine.textContent = cue.en;
+    enLine.style.display = showEn && cue.en ? 'inline-block' : 'none';
+    subtitlesBox.style.visibility = showCy || (showEn && cue.en) ? 'visible' : 'hidden';
+    syncHoverHintVisibility();
+  }
+
+  function renderCue(idx: number) {
+    if (!wordsContainer || !enLine || !subtitlesBox) return;
+
+    if (idx < 0 || idx >= cues.length) {
+      subtitlesBox.style.visibility = 'hidden';
+      syncHoverHintVisibility();
+      hideTooltip(false);
+      return;
+    }
+
+    const cue = cues[idx];
+    wordsContainer.replaceChildren();
+
+    let wordIdx = 0;
+    for (const part of cue.parts) {
+      if (!part.w) {
+        const span = document.createElement('span');
+        span.className = 's4c-punct';
+        span.textContent = part.t;
+        wordsContainer.appendChild(span);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 's4c-word';
+        btn.textContent = part.t;
+        btn.dataset.wordIdx = String(wordIdx++);
+        btn.dataset.k = part.k ?? '';
+        btn.dataset.s = String(part.s ?? 1);
+        attachWordListeners(btn);
+        wordsContainer.appendChild(btn);
+      }
+    }
+
+    applySubtitleVisibility();
+  }
+
+  function getDuration(): number {
+    return video && Number.isFinite(video.duration) && video.duration > 0
+      ? video.duration
+      : 345;
+  }
+
+  function findCueIndex(time: number): number {
+    for (let i = 0; i < cues.length; i++) {
+      if (time >= cues[i].start && time <= cues[i].end) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function findPreviousCueIndex(time: number): number {
+    if (currentCueIdx > 0) return currentCueIdx - 1;
+    if (currentCueIdx === 0) return 0;
+    for (let i = cues.length - 1; i >= 0; i--) {
+      if (cues[i].start < time) return i;
+    }
+    return 0;
+  }
+
+  function findNextCueIndex(time: number): number {
+    if (currentCueIdx >= 0) return Math.min(cues.length - 1, currentCueIdx + 1);
+    for (let i = 0; i < cues.length; i++) {
+      if (cues[i].start > time) return i;
+    }
+    return cues.length - 1;
+  }
+
+  function findReplayCueIndex(time: number): number {
+    if (currentCueIdx >= 0) return currentCueIdx;
+    for (let i = cues.length - 1; i >= 0; i--) {
+      if (cues[i].start <= time) return i;
+    }
+    return 0;
+  }
+
+  function syncPlayIcon() {
+    if (!video || !iconPlay || !iconPause || !playBtn) return;
+    const isPlaying = !video.paused && !video.ended;
+    iconPlay.style.display = isPlaying ? 'none' : '';
+    iconPause.style.display = isPlaying ? '' : 'none';
+    playBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+  }
+
+  function syncProgress() {
+    if (!video || !playedBar || !thumb || !timeCur || !scrubber) return;
+    const dur = getDuration();
+    const cur = video.currentTime || 0;
+    const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+
+    playedBar.style.width = `${pct}%`;
+    thumb.style.left = `${pct}%`;
+    timeCur.textContent = formatTime(cur);
+    scrubber.setAttribute('aria-valuemax', String(Math.floor(dur)));
+    scrubber.setAttribute('aria-valuenow', String(Math.floor(cur)));
+
+    if (bufferedBar && video.buffered.length > 0) {
+      const bufEnd = video.buffered.end(video.buffered.length - 1);
+      bufferedBar.style.width = `${Math.min(100, (bufEnd / dur) * 100)}%`;
+    }
+  }
+
+  async function togglePlay() {
+    if (!video) return;
+    pausedByHover = false;
+    if (video.paused || video.ended) {
+      hasStartedPlayback = true;
+      userInteracted = true;
+      hideTooltip(false);
+      await ensureMediaLoaded(video.currentTime || 0);
+      void video.play().catch((err) => console.warn('[demo-play]', err));
+    } else {
+      video.pause();
+    }
+  }
+
+  async function seekToTime(targetTime: number, autoPlay = false) {
+    if (!video) return;
+    hasStartedPlayback = true;
+    hideTooltip(false);
+    await ensureMediaLoaded(targetTime);
+    const dur = getDuration();
+    video.currentTime = Math.max(0, Math.min(dur, targetTime));
+    syncProgress();
+    const idx = findCueIndex(video.currentTime);
+    if (idx !== currentCueIdx) {
+      currentCueIdx = idx;
+      renderCue(idx);
+    }
+    syncHistoryDrawer();
+    if (autoPlay) {
+      void video.play().catch(() => {});
+    }
+  }
+
+  function seekToClientX(clientX: number) {
+    if (!video || !scrubber) return;
+    const rect = scrubber.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const dur = getDuration();
+    void seekToTime(ratio * dur, false);
+  }
+
+  function syncHistoryModeUI() {
+    if (!historyDrawer || !historyModeBtn || !historyHint) return;
+    historyDrawer.dataset.hoverMode = historyHoverMode;
+    if (setHistoryHover) setHistoryHover.value = historyHoverMode;
+    if (historyHoverMode === 'word') {
+      historyModeBtn.textContent = 'Hover: Word';
+      historyHint.textContent = 'Hover a word for definitions · Click a line to jump';
+    } else if (historyHoverMode === 'sentence') {
+      historyModeBtn.textContent = 'Hover: Sentence';
+      historyHint.textContent = 'Hover a line for English · Click a line to jump';
+    } else {
+      historyModeBtn.textContent = 'Hover: Off';
+      historyHint.textContent = 'Hover off · Click a line to jump';
+    }
+  }
+
+  function updateHistoryActiveRow(time: number) {
+    if (!historyList) return;
+    const rows = historyList.querySelectorAll<HTMLElement>('.s4c-history-item');
+    let activeRowIdx = -1;
+    rows.forEach((row, idx) => {
+      const s = Number(row.dataset.start);
+      const e = Number(row.dataset.end);
+      if (time >= s - 0.1 && time <= e + 0.15) {
+        activeRowIdx = idx;
+      }
+    });
+    rows.forEach((row, idx) => {
+      row.classList.toggle('is-active', idx === activeRowIdx);
+    });
+  }
+
+  function syncHistoryDrawer(forceScroll = false) {
+    if (!historyList || !historyCount || !video) return;
+    const t = hasStartedPlayback ? video.currentTime : 0;
+
+    // Only include cues at or before current playback time (oldest -> newest at bottom)
+    const upToNow = hasStartedPlayback
+      ? cues.filter((c) => c.start <= t + 0.3).slice(-MAX_HISTORY_ITEMS)
+      : [];
+
+    historyCount.textContent = String(upToNow.length);
+
+    const sig = upToNow.map((c) => `${c.start}:${c.cy}`).join('\n');
+    if (sig === lastHistorySig) {
+      pendingHistoryRender = false;
+      updateHistoryActiveRow(t);
+      if (forceScroll && historyOpen) {
+        requestAnimationFrame(() => {
+          historyList.scrollTop = historyList.scrollHeight;
+        });
+      }
+      return;
+    }
+
+    // Don't rebuild DOM while hovering a word/line inside the drawer
+    if (
+      historyList.querySelector('.s4c-word.active') ||
+      (historyHoverMode === 'sentence' && historyList.matches(':hover'))
+    ) {
+      pendingHistoryRender = true;
+      updateHistoryActiveRow(t);
+      return;
+    }
+
+    pendingHistoryRender = false;
+    const nearBottom =
+      historyList.scrollHeight -
+        historyList.scrollTop -
+        historyList.clientHeight <=
+      36;
+    const shouldScroll = forceScroll || nearBottom || lastHistorySig === '';
+    lastHistorySig = sig;
+    historyList.replaceChildren();
+
+    if (upToNow.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 's4c-history-empty';
+      empty.textContent = 'Subtitles will appear here as you watch.';
+      historyList.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const cue of upToNow) {
+      const row = document.createElement('div');
+      row.className = 's4c-history-item';
+      row.dataset.start = String(cue.start);
+      row.dataset.end = String(cue.end);
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 's4c-history-time';
+      timeSpan.textContent = formatTime(cue.start);
+
+      const textEl = document.createElement('div');
+      textEl.className = 's4c-history-cy';
+
+      let wordIdx = 0;
+      for (const part of cue.parts) {
+        if (!part.w) {
+          const span = document.createElement('span');
+          span.className = 's4c-history-punct';
+          span.textContent = part.t;
+          textEl.appendChild(span);
+        } else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 's4c-word';
+          btn.textContent = part.t;
+          btn.dataset.wordIdx = String(wordIdx++);
+          btn.dataset.k = part.k ?? '';
+          btn.dataset.s = String(part.s ?? 1);
+          btn.addEventListener('mouseenter', () => {
+            if (historyHoverMode !== 'word') return;
+            userInteracted = true;
+            pinnedBtn = null;
+            showForButton(btn, true, cue.en);
+          });
+          btn.addEventListener('mouseleave', () => {
+            if (historyHoverMode !== 'word') return;
+            scheduleHide();
+          });
+          btn.addEventListener('click', (e) => {
+            if (historyHoverMode !== 'word') return;
+            e.stopPropagation();
+            userInteracted = true;
+            if (pinnedBtn === btn) {
+              hideTooltip(true);
+            } else {
+              pinnedBtn = btn;
+              showForButton(btn, true, cue.en);
+            }
+          });
+          textEl.appendChild(btn);
+        }
+      }
+
+      row.appendChild(timeSpan);
+      row.appendChild(textEl);
+
+      row.addEventListener('mouseenter', () => {
+        if (historyHoverMode !== 'sentence') return;
+        userInteracted = true;
+        showSentenceTooltip(row, cue.en);
+      });
+      row.addEventListener('mouseleave', () => {
+        if (historyHoverMode !== 'sentence') return;
+        scheduleHide();
+      });
+      row.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userInteracted = true;
+        hideTooltip(false);
+        void seekToTime(cue.start + 0.05, true);
+      });
+
+      fragment.appendChild(row);
+    }
+
+    historyList.appendChild(fragment);
+    updateHistoryActiveRow(t);
+
+    if (shouldScroll && historyOpen) {
+      requestAnimationFrame(() => {
+        historyList.scrollTop = historyList.scrollHeight;
+      });
+    }
+  }
+
+  function openHistory() {
+    if (!historyDrawer || !historyBtn) return;
+    historyOpen = true;
+    historyDrawer.inert = false;
+    historyDrawer.classList.add('is-open');
+    historyDrawer.setAttribute('aria-hidden', 'false');
+    historyBtn.setAttribute('aria-expanded', 'true');
+    syncHistoryDrawer(true);
+  }
+
+  function closeHistory() {
+    if (!historyDrawer || !historyBtn) return;
+    historyOpen = false;
+    historyDrawer.classList.remove('is-open');
+    historyDrawer.setAttribute('aria-hidden', 'true');
+    historyDrawer.inert = true;
+    historyBtn.setAttribute('aria-expanded', 'false');
+    hideTooltip(true);
+  }
+
+  function setSubtitleMode(mode: SubtitleMode) {
+    subtitleMode = mode;
+    ccToggle?.classList.toggle('is-muted', mode === 'off');
+    subBar?.querySelectorAll<HTMLButtonElement>('.sub-mode-btn').forEach((btn) => {
+      const active = btn.dataset.subMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    subsOptions?.querySelectorAll<HTMLButtonElement>('.s4c-subs-opt').forEach((btn) => {
+      const selected = btn.dataset.subMode === mode;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-checked', String(selected));
+    });
+    if (mode === 'off' || mode === 'en') {
+      hideTooltip(false);
+    } else {
+      syncTooltipFooter();
+    }
+    applySubtitleVisibility();
+    if (
+      (mode === 'cy' || mode === 'both') &&
+      tooltip?.classList.contains('is-visible') &&
+      activeBtns.length > 0
+    ) {
+      requestAnimationFrame(() => positionTooltipForElements(activeBtns));
+    }
+  }
+
+  function openSubsModal() {
+    if (!subsModal || !ccToggle) return;
+    if (historyOpen) closeHistory();
+    hideTooltip(false);
+    if (video && !video.paused) {
+      video.pause();
+      pausedBySubsModal = true;
+    }
+    subsModalOpen = true;
+    subsModal.inert = false;
+    subsModal.classList.add('is-open');
+    subsModal.setAttribute('aria-hidden', 'false');
+    ccToggle.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeSubsModal() {
+    if (!subsModal || !ccToggle) return;
+    subsModalOpen = false;
+    subsModal.classList.remove('is-open');
+    subsModal.setAttribute('aria-hidden', 'true');
+    subsModal.inert = true;
+    ccToggle.setAttribute('aria-expanded', 'false');
+    if (pausedBySubsModal && video && video.paused) {
+      pausedBySubsModal = false;
+      void video.play().catch(() => {});
+    }
+  }
+
+  function toggleEnglish() {
+    if (subtitleMode === 'both') {
+      setSubtitleMode('cy');
+    } else if (subtitleMode === 'cy') {
+      setSubtitleMode('both');
+    } else if (subtitleMode === 'en') {
+      setSubtitleMode('off');
+    } else {
+      setSubtitleMode('en');
+    }
+  }
+
+  function toggleWelsh() {
+    if (subtitleMode === 'both') {
+      setSubtitleMode('en');
+    } else if (subtitleMode === 'en') {
+      setSubtitleMode('both');
+    } else if (subtitleMode === 'cy') {
+      setSubtitleMode('off');
+    } else {
+      setSubtitleMode('cy');
+    }
+  }
+
+  // Wire initial SSR word buttons
+  wordsContainer
+    ?.querySelectorAll<HTMLButtonElement>('.s4c-word')
+    .forEach((btn) => {
+      attachWordListeners(btn);
+    });
+
+  syncHistoryModeUI();
+  syncHistoryDrawer();
+
+  // Auto-play muted on load
+  if (video) {
+    video.muted = true;
+    hasStartedPlayback = true;
+    void ensureMediaLoaded(0).then(() => {
+      void video.play().catch((err) => console.warn('[demo-autoplay]', err));
+    });
+  }
+
+  historyModeBtn?.addEventListener('click', () => {
+    const idx = HISTORY_MODES.indexOf(historyHoverMode);
+    historyHoverMode = HISTORY_MODES[(idx + 1) % HISTORY_MODES.length];
+    syncHistoryModeUI();
+    hideTooltip(true);
+  });
+
+  historyList?.addEventListener('mouseleave', () => {
+    if (pendingHistoryRender) {
+      syncHistoryDrawer();
+    }
+  });
+
+  tooltip?.addEventListener('mouseenter', () => cancelHide());
+  tooltip?.addEventListener('mouseleave', () => scheduleHide());
+
+  translateBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tooltipEnglishExpanded = !tooltipEnglishExpanded;
+    syncTooltipFooter();
+    if (activeBtns.length > 0) {
+      requestAnimationFrame(() => positionTooltipForElements(activeBtns));
+    }
+  });
+
+  stage?.addEventListener('click', (e) => {
+    if (justDismissedTooltip) {
+      justDismissedTooltip = false;
+      return;
+    }
+    const target = e.target as Node | null;
+    if (
+      target &&
+      (subtitlesBox?.contains(target) || tooltip?.contains(target))
+    ) {
+      return;
+    }
+    togglePlay();
+  });
+
+  playBtn?.addEventListener('click', togglePlay);
+
+  backBtn?.addEventListener('click', () => {
+    if (!video) return;
+    void seekToTime(Math.max(0, video.currentTime - 10), false);
+  });
+
+  fwdBtn?.addEventListener('click', () => {
+    if (!video) return;
+    const dur = getDuration();
+    void seekToTime(Math.min(dur, video.currentTime + 10), false);
+  });
+
+  function syncMuteIcon() {
+    if (!video || !iconVolOn || !iconVolOff || !muteBtn) return;
+    iconVolOn.style.display = video.muted ? 'none' : '';
+    iconVolOff.style.display = video.muted ? '' : 'none';
+    muteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
+  }
+
+  function tryAutoUnmute(fromGesture = false) {
+    if (autoUnmutedOnce || !video || !video.muted) return;
+    const isPlaying = !video.paused && !video.ended;
+    if (!isPlaying && !fromGesture) return;
+    autoUnmutedOnce = true;
+    video.muted = false;
+    syncMuteIcon();
+    if (isPlaying) {
+      void video.play().catch(() => {
+        // Browser blocked unmute without a click/tap gesture; stay muted until first click
+        video.muted = true;
+        autoUnmutedOnce = false;
+        syncMuteIcon();
+        void video.play().catch(() => {});
+      });
+    }
+  }
+
+  muteBtn?.addEventListener('click', () => {
+    if (!video) return;
+    autoUnmutedOnce = true;
+    video.muted = !video.muted;
+    syncMuteIcon();
+  });
+
+  ccToggle?.addEventListener('click', () => {
+    if (subsModalOpen) {
+      closeSubsModal();
+    } else {
+      openSubsModal();
+    }
+  });
+
+  subsDoneBtn?.addEventListener('click', closeSubsModal);
+
+  subsModal?.addEventListener('click', (e) => {
+    if (e.target === subsModal) {
+      closeSubsModal();
+    }
+  });
+
+  subsOptions?.querySelectorAll<HTMLButtonElement>('.s4c-subs-opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.subMode as SubtitleMode | undefined;
+      if (mode) setSubtitleMode(mode);
     });
   });
 
-  tooltip?.addEventListener('mouseenter', () => {
-    cancelHide();
+  function isAnyFullscreen(): boolean {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+    };
+    return Boolean(
+      player?.classList.contains('is-pseudo-fullscreen') ||
+        doc.fullscreenElement ||
+        doc.webkitFullscreenElement,
+    );
+  }
+
+  function syncFullscreenUI() {
+    const active = isAnyFullscreen();
+    fsBtn?.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Fullscreen');
+    fsBtn?.setAttribute('title', active ? 'Exit fullscreen' : 'Fullscreen');
+    if (activeBtns.length > 0 && tooltip?.classList.contains('is-visible')) {
+      requestAnimationFrame(() => positionTooltipForElements(activeBtns));
+    }
+  }
+
+  function setPseudoFullscreen(active: boolean) {
+    if (!player) return;
+    player.classList.toggle('is-pseudo-fullscreen', active);
+    document.body.style.overflow = active ? 'hidden' : '';
+    syncFullscreenUI();
+  }
+
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+  function exitAnyFullscreen(): boolean {
+    if (!player) return false;
+    if (player.classList.contains('is-pseudo-fullscreen')) {
+      setPseudoFullscreen(false);
+      return true;
+    }
+
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      const exitFn = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (exitFn) {
+        void Promise.resolve(exitFn.call(doc)).catch(() => {});
+      }
+      return true;
+    }
+    return false;
+  }
+
+  topbarBackBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    exitAnyFullscreen();
   });
 
-  tooltip?.addEventListener('mouseleave', () => {
-    scheduleHide();
+  fsBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!player) return;
+
+    if (exitAnyFullscreen()) return;
+
+    const el = player as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+
+    const reqFn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (reqFn) {
+      try {
+        const res = reqFn.call(el);
+        if (res && typeof (res as Promise<void>).catch === 'function') {
+          void (res as Promise<void>).catch(() => {
+            setPseudoFullscreen(true);
+          });
+        }
+      } catch {
+        setPseudoFullscreen(true);
+      }
+    } else {
+      setPseudoFullscreen(true);
+    }
+  });
+
+  historyBtn?.addEventListener('click', () => {
+    if (historyOpen) {
+      closeHistory();
+    } else {
+      openHistory();
+    }
+  });
+
+  historyClose?.addEventListener('click', () => closeHistory());
+
+  function stopScrubbing() {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    if (player && !player.matches(':hover')) {
+      scheduleHideControls();
+    }
+  }
+
+  scrubber?.addEventListener('pointerdown', (e) => {
+    isScrubbing = true;
+    scrubber.setPointerCapture(e.pointerId);
+    seekToClientX(e.clientX);
+  });
+
+  scrubber?.addEventListener('pointermove', (e) => {
+    if (!isScrubbing) return;
+    seekToClientX(e.clientX);
+  });
+
+  scrubber?.addEventListener('pointerup', stopScrubbing);
+  scrubber?.addEventListener('pointercancel', stopScrubbing);
+  scrubber?.addEventListener('lostpointercapture', stopScrubbing);
+
+  scrubber?.addEventListener('keydown', (e) => {
+    if (!video) return;
+    const dur = getDuration();
+    let nextTime: number | null = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      nextTime = Math.max(0, video.currentTime - 5);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      nextTime = Math.min(dur, video.currentTime + 5);
+    } else if (e.key === 'Home') {
+      nextTime = 0;
+    } else if (e.key === 'End') {
+      nextTime = dur;
+    }
+    if (nextTime !== null) {
+      e.preventDefault();
+      void seekToTime(nextTime, false);
+    }
+  });
+
+  function showControls() {
+    if (controlsHideTimer !== null) {
+      window.clearTimeout(controlsHideTimer);
+      controlsHideTimer = null;
+    }
+    player?.classList.add('controls-visible');
+  }
+
+  function scheduleHideControls() {
+    if (isScrubbing) return;
+    if (controlsHideTimer !== null) {
+      window.clearTimeout(controlsHideTimer);
+    }
+    controlsHideTimer = window.setTimeout(() => {
+      controlsHideTimer = null;
+      if (!isScrubbing && player && !player.matches(':hover')) {
+        player.classList.remove('controls-visible');
+      }
+    }, CONTROLS_HIDE_DELAY_MS);
+  }
+
+  player?.addEventListener('mouseenter', () => {
+    showControls();
+    tryAutoUnmute(false);
+  });
+  player?.addEventListener('pointerdown', (e) => {
+    const target = e.target as Node | null;
+    if (target && muteBtn?.contains(target)) return;
+    tryAutoUnmute(true);
+  });
+  player?.addEventListener('mouseleave', scheduleHideControls);
+  player?.addEventListener('focusin', showControls);
+  player?.addEventListener('focusout', scheduleHideControls);
+  player?.addEventListener('touchstart', () => {
+    showControls();
+    scheduleHideControls();
+  }, { passive: true });
+
+  stage?.addEventListener('transitionend', (e) => {
+    if (
+      e.target === stage &&
+      e.propertyName === 'padding-bottom' &&
+      tooltip?.classList.contains('is-visible') &&
+      activeBtns.length > 0
+    ) {
+      positionTooltipForElements(activeBtns);
+    }
+  });
+
+  video?.addEventListener('loadedmetadata', () => {
+    if (timeDur && video.duration) {
+      timeDur.textContent = ` / ${formatTime(video.duration)}`;
+    }
+    syncProgress();
+  });
+
+  video?.addEventListener('play', syncPlayIcon);
+  video?.addEventListener('pause', syncPlayIcon);
+  video?.addEventListener('ended', syncPlayIcon);
+  video?.addEventListener('progress', syncProgress);
+
+  video?.addEventListener('timeupdate', () => {
+    syncProgress();
+    if (!hasStartedPlayback) return;
+    const idx = findCueIndex(video.currentTime);
+    if (idx !== currentCueIdx) {
+      currentCueIdx = idx;
+      if (!pinnedBtn || wordsContainer?.contains(pinnedBtn)) {
+        hideTooltip(false);
+      }
+      renderCue(idx);
+    }
+    syncHistoryDrawer();
   });
 
   document.addEventListener('pointerdown', (e) => {
+    justDismissedTooltip = false;
     if (!userInteracted) return;
     const target = e.target as Node | null;
     if (
       target &&
-      (tooltip?.contains(target) || wordsContainer?.contains(target))
+      (tooltip?.contains(target) ||
+        wordsContainer?.contains(target) ||
+        historyList?.contains(target) ||
+        bottomBar?.contains(target) ||
+        topBar?.contains(target))
     ) {
       return;
     }
-    hideTooltip();
-  });
-
-  ccToggle?.addEventListener('click', () => {
-    if (!enLine) return;
-    const isVisible = ccToggle.getAttribute('aria-pressed') === 'true';
-    const next = !isVisible;
-    ccToggle.setAttribute('aria-pressed', String(next));
-    ccToggle.classList.toggle('is-muted', !next);
-    enLine.style.visibility = next ? 'visible' : 'hidden';
-  });
-
-  if (activeEntryId) {
-    positionTooltipForGroup(getGroupButtons(activeEntryId));
-  }
-
-  window.addEventListener('resize', () => {
-    if (activeEntryId) {
-      positionTooltipForGroup(getGroupButtons(activeEntryId));
+    if (pinnedBtn || activeBtns.length > 0) {
+      if (target && stage?.contains(target)) {
+        justDismissedTooltip = true;
+      }
+      hideTooltip(true);
     }
   });
+
+  subBar?.querySelectorAll<HTMLButtonElement>('.sub-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.subMode as SubtitleMode | undefined;
+      if (mode) setSubtitleMode(mode);
+    });
+  });
+
+  setRewind?.addEventListener('change', () => {
+    rewindOnHoverLeave = setRewind.checked;
+    setRewindRow?.classList.toggle('is-disabled', !rewindOnHoverLeave);
+    if (setRewindMode) setRewindMode.disabled = !rewindOnHoverLeave;
+  });
+
+  setRewindMode?.addEventListener('change', () => {
+    rewindMode = setRewindMode.value as RewindMode;
+  });
+
+  setHistoryHover?.addEventListener('change', () => {
+    historyHoverMode = setHistoryHover.value as HistoryHoverMode;
+    syncHistoryModeUI();
+    hideTooltip(true);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    const key = e.key.toLowerCase();
+    if (key === 'escape') {
+      if (subsModalOpen) {
+        closeSubsModal();
+      } else if (historyOpen) {
+        closeHistory();
+      } else if (player?.classList.contains('is-pseudo-fullscreen')) {
+        setPseudoFullscreen(false);
+      }
+      return;
+    }
+
+    if (key === 'e') {
+      toggleEnglish();
+    } else if (key === 'c') {
+      toggleWelsh();
+    } else if (key === 'h') {
+      if (historyOpen) {
+        closeHistory();
+      } else {
+        openHistory();
+      }
+    } else if (key === 'r' && video) {
+      const targetIdx = findReplayCueIndex(video.currentTime);
+      void seekToTime(cues[targetIdx].start + 0.02, true);
+    } else if (key === 'a' && video) {
+      const targetIdx = findPreviousCueIndex(video.currentTime);
+      void seekToTime(cues[targetIdx].start + 0.02, false);
+    } else if (key === 'd' && video) {
+      const targetIdx = findNextCueIndex(video.currentTime);
+      void seekToTime(cues[targetIdx].start + 0.02, false);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (activeBtns.length > 0) {
+      positionTooltipForElements(activeBtns);
+    }
+  });
+
+  // Emit live watch/study ticks once per second for the WatchTimeDemo preview
+  window.setInterval(() => {
+    if (!video || !hasStartedPlayback) return;
+    const isPlaying = !video.paused && !video.ended;
+    const isStudying = Boolean(tooltip?.classList.contains('is-visible'));
+    if (!isPlaying && !isStudying) return;
+    window.dispatchEvent(
+      new CustomEvent('cliccymraeg:watch-tick', {
+        detail: {
+          watch: isPlaying ? 1 : 0,
+          study: isPlaying || isStudying ? 1 : 0,
+        },
+      }),
+    );
+  }, 1000);
 </script>
 
 <style>
@@ -424,7 +1777,7 @@ const defaultEntry = entries.isdeitlau;
     min-height: 300px;
     border-radius: var(--radius-md);
     overflow: hidden;
-    background: #2c3540;
+    background: #000000;
     border: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -432,20 +1785,100 @@ const defaultEntry = entries.isdeitlau;
     user-select: none;
   }
 
+  .s4c-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000000;
+  }
+
+  .s4c-player.is-pseudo-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border: none;
+  }
+
+  .s4c-player:fullscreen,
+  .s4c-player:-webkit-full-screen {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border: none;
+  }
+
+  .s4c-player.is-pseudo-fullscreen .s4c-video,
+  .s4c-player:fullscreen .s4c-video,
+  .s4c-player:-webkit-full-screen .s4c-video {
+    object-fit: contain;
+  }
+
   /* Top S4C HUD */
   .s4c-topbar {
+    position: relative;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 14px 18px 24px;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 100%);
     color: #ffffff;
+    pointer-events: none;
+    transition: background 0.2s ease;
+  }
+
+  .s4c-player:not(.controls-visible) .s4c-topbar {
+    background: transparent;
   }
 
   .s4c-topbar-left {
     display: flex;
     align-items: center;
     gap: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .s4c-player.controls-visible .s4c-topbar-left {
+    opacity: 1;
+  }
+
+  .s4c-topbar-back {
+    pointer-events: none;
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: inherit;
+    padding: 8px;
+    margin: -8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    transition: background 0.12s ease;
+  }
+
+  .s4c-player.controls-visible.is-pseudo-fullscreen .s4c-topbar-back,
+  .s4c-player.controls-visible:fullscreen .s4c-topbar-back,
+  .s4c-player.controls-visible:-webkit-full-screen .s4c-topbar-back {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .s4c-player.controls-visible.is-pseudo-fullscreen .s4c-topbar-back:hover,
+  .s4c-player.controls-visible:fullscreen .s4c-topbar-back:hover,
+  .s4c-player.controls-visible:-webkit-full-screen .s4c-topbar-back:hover {
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .s4c-icon-back {
@@ -464,16 +1897,29 @@ const defaultEntry = entries.isdeitlau;
     font-size: clamp(0.9rem, 1.8vw, 1.12rem);
     font-weight: 700;
     letter-spacing: -0.01em;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   }
 
-  .s4c-topbar-right {
+  .s4c-history-btn {
+    pointer-events: auto;
+    appearance: none;
+    background: transparent;
+    border: none;
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    font-family: inherit;
     font-size: 0.78rem;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.88);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: background 0.12s ease;
+  }
+
+  .s4c-history-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .s4c-icon-history {
@@ -484,33 +1930,38 @@ const defaultEntry = entries.isdeitlau;
   /* Subtitle + tooltip overlay */
   .s4c-overlay {
     position: relative;
+    z-index: 2;
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    padding: 0 0 14px;
+    padding: 0 0 10px;
+    cursor: pointer;
   }
 
   .dict-tooltip {
-    position: relative;
+    position: absolute;
+    z-index: 10;
     left: 50%;
+    top: 12px;
     transform: translateX(-50%) translateY(4px);
-    align-self: flex-start;
     width: max-content;
     min-width: 210px;
-    max-width: min(320px, calc(100% - 32px));
-    margin-bottom: 10px;
+    max-width: min(330px, calc(100% - 24px));
+    max-height: 220px;
+    display: flex;
+    flex-direction: column;
     background: rgba(18, 20, 26, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     text-align: left;
+    cursor: default;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition:
-      left 0.14s ease,
       opacity 0.12s ease,
       transform 0.12s ease,
       visibility 0.12s ease;
@@ -523,7 +1974,7 @@ const defaultEntry = entries.isdeitlau;
     transform: translateX(-50%) translateY(0);
   }
 
-  /* Invisible hover bridge between tooltip and subtitle words */
+  /* Hover bridge between tooltip and subtitle words */
   .dict-tooltip::after {
     content: '';
     position: absolute;
@@ -534,31 +1985,41 @@ const defaultEntry = entries.isdeitlau;
   }
 
   .dict-tooltip-header {
+    flex: 0 0 auto;
     font-size: 0.94rem;
     font-weight: 700;
     color: var(--amber);
-    padding: 9px 13px 6px;
+    padding: 8px 13px 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .dict-tooltip-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
     padding: 8px 13px 10px;
+    scrollbar-width: thin;
   }
 
-  .dict-meta {
+  .dict-tooltip-body :global(.dict-entry + .dict-entry) {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .dict-tooltip-body :global(.dict-meta) {
     display: flex;
     align-items: baseline;
     gap: 7px;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
-  .dict-headword {
-    font-size: 0.9rem;
+  .dict-tooltip-body :global(.dict-headword) {
+    font-size: 0.88rem;
     font-weight: 700;
     color: #ffffff;
   }
 
-  .dict-pos {
+  .dict-tooltip-body :global(.dict-pos) {
     font-size: 0.72rem;
     color: var(--text-muted);
     background: rgba(255, 255, 255, 0.07);
@@ -566,27 +2027,27 @@ const defaultEntry = entries.isdeitlau;
     border-radius: 4px;
   }
 
-  .dict-note {
-    font-size: 0.75rem;
+  .dict-tooltip-body :global(.dict-note) {
+    font-size: 0.74rem;
     color: #86efac;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
   }
 
-  .dict-defs {
+  .dict-tooltip-body :global(.dict-defs) {
     margin: 0;
     padding-left: 17px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--text);
-    line-height: 1.4;
+    line-height: 1.38;
   }
 
-  .dict-defs li + li {
+  .dict-tooltip-body :global(.dict-defs li + li) {
     margin-top: 2px;
   }
 
-  .dict-defs :global(.dict-tag) {
+  .dict-tooltip-body :global(.dict-tag) {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
     color: #cbd5e1;
     background: rgba(255, 255, 255, 0.09);
@@ -597,6 +2058,53 @@ const defaultEntry = entries.isdeitlau;
     vertical-align: 1px;
   }
 
+  .dict-tooltip-body :global(.dict-empty) {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.84rem;
+  }
+
+  .dict-tooltip-body :global(.dict-sentence) {
+    color: var(--text);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .dict-tooltip-footer {
+    flex: 0 0 auto;
+    padding: 7px 13px 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .dict-translate-btn {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .dict-translate-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  .dict-translation {
+    margin-top: 7px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: #e5e7eb;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+
   .s4c-subtitles {
     display: flex;
     flex-direction: column;
@@ -604,30 +2112,122 @@ const defaultEntry = entries.isdeitlau;
     gap: 5px;
     padding: 0 16px;
     text-align: center;
+    cursor: default;
+  }
+
+  .s4c-sub-cy-wrap {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+  }
+
+  .s4c-hover-hint {
+    position: absolute;
+    left: 50%;
+    top: 35%;
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .s4c-hover-hint.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .s4c-hover-hint.is-hidden .s4c-hint-hand {
+    animation: none;
+  }
+
+  .s4c-hint-label {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    background: rgba(17, 19, 24, 0.84);
+    border: 1px solid rgba(248, 165, 27, 0.6);
+    color: var(--amber);
+    font-size: clamp(0.92rem, 1.6vw, 1.2rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 9px 20px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    animation: s4c-label-float 3.2s ease-in-out infinite;
+  }
+
+  .s4c-hint-label.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    animation: none;
+  }
+
+  .s4c-hint-hand {
+    width: clamp(120px, 18vw, 220px);
+    height: clamp(120px, 18vw, 220px);
+    margin-left: calc(clamp(120px, 18vw, 220px) * -0.42);
+    margin-top: calc(clamp(120px, 18vw, 220px) * -0.2);
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+    animation: s4c-hand-hover 3.2s ease-in-out infinite;
+  }
+
+  @keyframes s4c-hand-hover {
+    0% {
+      transform: translate(-45px, -165px);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    40% {
+      transform: translate(-35px, 0);
+      opacity: 1;
+    }
+    70% {
+      transform: translate(40px, 0);
+      opacity: 1;
+    }
+    92% {
+      transform: translate(45px, -110px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-45px, -165px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes s4c-label-float {
+    0%, 100% {
+      transform: translate(-50%, -50%);
+    }
+    50% {
+      transform: translate(-50%, calc(-50% - 6px));
+    }
   }
 
   .s4c-sub-cy {
     display: inline-flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 2px 3px;
-    background: rgba(0, 0, 0, 0.76);
-    padding: 6px 12px;
-    border-radius: 4px;
-  }
-
-  .s4c-token-wrap {
-    display: inline-flex;
     align-items: baseline;
+    background: rgba(0, 0, 0, 0.78);
+    padding: 5px 11px;
+    border-radius: 4px;
+    line-height: 1.3;
   }
 
-  .s4c-word {
+  .s4c-sub-cy :global(.s4c-word) {
     appearance: none;
     background: transparent;
     border: none;
     color: #ffffff;
     font-family: inherit;
-    font-size: clamp(0.98rem, 2.2vw, 1.32rem);
+    font-size: clamp(0.96rem, 2.1vw, 1.28rem);
     font-weight: 600;
     line-height: 1.3;
     padding: 1px 1.5px;
@@ -636,16 +2236,17 @@ const defaultEntry = entries.isdeitlau;
     transition: background-color 0.12s ease;
   }
 
-  .s4c-punct {
+  .s4c-sub-cy :global(.s4c-punct) {
     color: #ffffff;
-    font-size: clamp(0.98rem, 2.2vw, 1.32rem);
+    font-size: clamp(0.96rem, 2.1vw, 1.28rem);
     font-weight: 600;
     line-height: 1.3;
+    white-space: pre;
   }
 
-  .s4c-word:hover,
-  .s4c-word:focus-visible,
-  .s4c-word.active {
+  .s4c-sub-cy :global(.s4c-word:hover),
+  .s4c-sub-cy :global(.s4c-word:focus-visible),
+  .s4c-sub-cy :global(.s4c-word.active) {
     background-color: rgba(248, 165, 27, 0.35);
     color: #ffffff;
     text-decoration: underline;
@@ -655,22 +2256,327 @@ const defaultEntry = entries.isdeitlau;
   }
 
   .s4c-sub-en {
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.68);
     color: #e5e7eb;
-    font-size: clamp(0.8rem, 1.5vw, 0.96rem);
+    font-size: clamp(0.78rem, 1.45vw, 0.94rem);
     padding: 3px 10px;
     border-radius: 4px;
   }
 
-  /* Bottom S4C HUD */
-  .s4c-bottombar {
-    padding: 18px 18px 14px;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+  /* S4C Subtitles frosted overlay */
+  .s4c-subs-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: rgba(212, 212, 212, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+  }
+
+  .s4c-subs-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .s4c-subs-done {
+    position: absolute;
+    top: 44px;
+    right: 22px;
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: #1f2328;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .s4c-subs-done:hover {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  .s4c-subs-done svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .s4c-subs-panel {
+    min-width: 220px;
+    text-align: left;
+  }
+
+  .s4c-subs-heading {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 18px;
+  }
+
+  .s4c-subs-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .s4c-subs-opt {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    font-family: inherit;
+    font-size: clamp(1.05rem, 2vw, 1.32rem);
+    font-weight: 400;
+    color: #1f2328;
+    cursor: pointer;
+    text-align: left;
+    transition: opacity 0.12s ease;
+  }
+
+  .s4c-subs-opt:hover {
+    opacity: 0.72;
+  }
+
+  .s4c-subs-opt.is-selected {
+    font-weight: 700;
+  }
+
+  .s4c-subs-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #f59e0b;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+
+  .s4c-subs-opt.is-selected .s4c-subs-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .s4c-subs-check svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* History drawer */
+  .s4c-history-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    width: min(320px, 88%);
+    background: rgba(16, 18, 24, 0.96);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.18s ease, visibility 0s linear 0.18s;
+  }
+
+  .s4c-history-drawer.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.18s ease, visibility 0s;
+  }
+
+  .s4c-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.84rem;
+    font-weight: 700;
     color: #ffffff;
   }
 
+  .s4c-history-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .s4c-history-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .s4c-history-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .s4c-history-mode {
+    appearance: none;
+    background: rgba(248, 165, 27, 0.14);
+    border: 1px solid rgba(248, 165, 27, 0.35);
+    color: var(--amber);
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .s4c-history-mode:hover {
+    background: rgba(248, 165, 27, 0.24);
+  }
+
+  .s4c-history-close {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 5px;
+  }
+
+  .s4c-history-close:hover {
+    color: #ffffff;
+  }
+
+  .s4c-history-hint {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .s4c-history-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scrollbar-width: thin;
+  }
+
+  .s4c-history-list :global(.s4c-history-empty) {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    padding: 16px 8px;
+    text-align: center;
+  }
+
+  .s4c-history-list :global(.s4c-history-item) {
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 7px 9px;
+    text-align: left;
+    color: var(--text-soft);
+    font-size: 0.84rem;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .s4c-history-list :global(.s4c-history-item:hover) {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+  }
+
+  .s4c-history-list :global(.s4c-history-item.is-active) {
+    background: rgba(248, 165, 27, 0.12);
+    border-color: rgba(248, 165, 27, 0.35);
+    color: #ffffff;
+  }
+
+  .s4c-history-list :global(.s4c-history-time) {
+    color: var(--amber);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .s4c-history-list :global(.s4c-history-cy) {
+    line-height: 1.4;
+  }
+
+  .s4c-history-list :global(.s4c-word) {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0 1px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .s4c-history-list :global(.s4c-word:hover),
+  .s4c-history-list :global(.s4c-word.active) {
+    background-color: rgba(248, 165, 27, 0.35);
+    color: #ffffff;
+    text-decoration: underline;
+    text-decoration-color: #f8a51b;
+    text-underline-offset: 2px;
+  }
+
+  .s4c-history-drawer[data-hover-mode='sentence'] .s4c-history-list :global(.s4c-word),
+  .s4c-history-drawer[data-hover-mode='off'] .s4c-history-list :global(.s4c-word) {
+    pointer-events: none;
+  }
+
+  /* Bottom S4C HUD */
+  .s4c-bottombar {
+    position: relative;
+    z-index: 2;
+    padding: 14px 18px 13px;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 100%);
+    color: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .s4c-player.controls-visible .s4c-bottombar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .s4c-scrubber {
-    padding: 6px 0 12px;
+    padding: 7px 0 11px;
+    cursor: pointer;
+    touch-action: none;
   }
 
   .s4c-scrubber-track {
@@ -681,12 +2587,16 @@ const defaultEntry = entries.isdeitlau;
     background: rgba(255, 255, 255, 0.25);
   }
 
+  .s4c-scrubber:hover .s4c-scrubber-track {
+    height: 5px;
+  }
+
   .s4c-scrubber-buffered {
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 31%;
+    width: 0%;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.42);
   }
@@ -696,31 +2606,21 @@ const defaultEntry = entries.isdeitlau;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 25%;
+    width: 0%;
     border-radius: 999px;
     background: #f59e0b;
   }
 
-  .s4c-scrubber-marker {
-    position: absolute;
-    left: 56%;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: #ef4444;
-    border-radius: 1px;
-  }
-
   .s4c-scrubber-thumb {
     position: absolute;
-    left: 25%;
+    left: 0%;
     top: 50%;
     width: 12px;
     height: 12px;
     border-radius: 50%;
     background: #f59e0b;
     transform: translate(-50%, -50%);
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.45);
   }
 
   .s4c-controls {
@@ -737,19 +2637,15 @@ const defaultEntry = entries.isdeitlau;
     gap: 18px;
   }
 
-  .s4c-ctrl-icon,
   .s4c-ctrl-btn {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     color: #ffffff;
-    opacity: 0.94;
-  }
-
-  .s4c-ctrl-btn {
+    opacity: 0.92;
     appearance: none;
     background: transparent;
     border: none;
@@ -766,7 +2662,6 @@ const defaultEntry = entries.isdeitlau;
     opacity: 0.45;
   }
 
-  .s4c-ctrl-icon svg,
   .s4c-ctrl-btn svg {
     width: 20px;
     height: 20px;
@@ -790,7 +2685,7 @@ const defaultEntry = entries.isdeitlau;
   .s4c-time {
     font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
-    margin-left: 4px;
+    margin-left: 2px;
   }
 
   .s4c-time-current {
@@ -802,10 +2697,174 @@ const defaultEntry = entries.isdeitlau;
     color: rgba(255, 255, 255, 0.62);
   }
 
+  @media (max-width: 640px) {
+    .s4c-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .s4c-bottombar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 12px 10px;
+    }
+
+    .s4c-overlay {
+      padding: 0 0 10px;
+      transition: padding-bottom 0.2s ease;
+    }
+
+    .s4c-player.controls-visible .s4c-overlay {
+      padding-bottom: 54px;
+    }
+
+    .s4c-hint-label {
+      top: 16px;
+      font-size: 0.74rem;
+      padding: 4px 11px;
+      transition: top 0.2s ease, opacity 0.25s ease, visibility 0.25s ease;
+      animation: s4c-label-float-mobile 3.2s ease-in-out infinite;
+    }
+
+    .s4c-player.controls-visible .s4c-hint-label {
+      top: 48px;
+    }
+
+    .s4c-hint-hand {
+      width: 56px;
+      height: 56px;
+      margin-left: -24px;
+      margin-top: -10px;
+      animation: s4c-hand-hover-mobile 3.2s ease-in-out infinite;
+    }
+
+    .s4c-subtitles {
+      gap: 3px;
+      padding: 0 10px;
+    }
+
+    .s4c-sub-cy {
+      padding: 3px 7px;
+    }
+
+    .s4c-sub-cy :global(.s4c-word),
+    .s4c-sub-cy :global(.s4c-punct) {
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+
+    .s4c-sub-en {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+    }
+
+    .dict-tooltip {
+      min-width: 165px;
+      max-width: min(250px, calc(100% - 16px));
+      max-height: min(130px, 52%);
+      border-radius: 8px;
+    }
+
+    .dict-tooltip-header {
+      font-size: 0.78rem;
+      padding: 5px 9px 4px;
+    }
+
+    .dict-tooltip-body {
+      padding: 5px 9px 6px;
+    }
+
+    .dict-tooltip-body :global(.dict-entry + .dict-entry) {
+      margin-top: 5px;
+      padding-top: 5px;
+    }
+
+    .dict-tooltip-body :global(.dict-headword) {
+      font-size: 0.76rem;
+    }
+
+    .dict-tooltip-body :global(.dict-pos),
+    .dict-tooltip-body :global(.dict-note),
+    .dict-tooltip-body :global(.dict-tag) {
+      font-size: 0.64rem;
+    }
+
+    .dict-tooltip-body :global(.dict-defs) {
+      font-size: 0.72rem;
+      padding-left: 14px;
+      line-height: 1.3;
+    }
+
+    .dict-tooltip-footer {
+      padding: 4px 9px 6px;
+    }
+
+    .dict-translate-btn {
+      font-size: 0.68rem;
+      padding: 3px 7px;
+    }
+
+    .dict-translation {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      padding: 4px 6px;
+    }
+  }
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    .s4c-player.is-pseudo-fullscreen .s4c-overlay,
+    .s4c-player:fullscreen .s4c-overlay,
+    .s4c-player:-webkit-full-screen .s4c-overlay,
+    .s4c-player.controls-visible.is-pseudo-fullscreen .s4c-overlay,
+    .s4c-player.controls-visible:fullscreen .s4c-overlay,
+    .s4c-player.controls-visible:-webkit-full-screen .s4c-overlay {
+      padding-bottom: 18vh;
+      padding-bottom: 18dvh;
+    }
+  }
+
+  @keyframes s4c-label-float-mobile {
+    0%, 100% {
+      transform: translate(-50%, 0);
+    }
+    50% {
+      transform: translate(-50%, -3px);
+    }
+  }
+
+  @keyframes s4c-hand-hover-mobile {
+    0% {
+      transform: translate(-24px, -52px);
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    40% {
+      transform: translate(-20px, 0);
+      opacity: 1;
+    }
+    70% {
+      transform: translate(22px, 0);
+      opacity: 1;
+    }
+    92% {
+      transform: translate(24px, -36px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(-24px, -52px);
+      opacity: 0;
+    }
+  }
+
   @media (max-width: 560px) {
     .s4c-player {
-      aspect-ratio: auto;
-      min-height: 330px;
+      min-height: 240px;
     }
 
     .s4c-controls-left,
@@ -817,6 +2876,205 @@ const defaultEntry = entries.isdeitlau;
     .s4c-bottombar {
       padding-left: 12px;
       padding-right: 12px;
+    }
+  }
+
+  /* Subtitle switcher & settings below player */
+  .demo-controls-below {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .sub-mode-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .sub-mode-btn {
+    appearance: none;
+    background: var(--bg-elevated);
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 20px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .sub-mode-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .sub-mode-btn.is-active {
+    background: rgba(248, 165, 27, 0.14);
+    border-color: rgba(248, 165, 27, 0.55);
+    color: var(--amber);
+  }
+
+  .demo-settings {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    font-size: 0.92rem;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 4px 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .setting-row.is-disabled {
+    opacity: 0.45;
+  }
+
+  .setting-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
+  label.setting-row-info {
+    cursor: pointer;
+  }
+
+  .setting-row-label {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .setting-row-desc {
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .setting-checkbox {
+    accent-color: var(--amber);
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .setting-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--bg-elevated);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 13px 13px;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 36px 8px 12px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    min-width: 148px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: border-color 0.12s ease;
+  }
+
+  .setting-select:hover:not(:disabled) {
+    border-color: rgba(248, 165, 27, 0.55);
+  }
+
+  .setting-select:disabled {
+    cursor: not-allowed;
+  }
+
+  .shortcuts-list {
+    padding-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 32px;
+  }
+
+  .shortcuts-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shortcuts-heading {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .shortcut-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+
+  .shortcuts-col:last-of-type .shortcut-row {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  .shortcut-row kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--amber);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 640px) {
+    .setting-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .setting-row--toggle {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .setting-select {
+      width: 100%;
+    }
+
+    .shortcuts-list {
+      grid-template-columns: 1fr;
+    }
+
+    .shortcuts-col:last-of-type .shortcut-row {
+      flex-direction: row;
+      text-align: left;
     }
   }
 </style>
