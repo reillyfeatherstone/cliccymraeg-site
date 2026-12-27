@@ -1,0 +1,212 @@
+---
+import { Image } from "astro:assets"
+import { SITE } from "../config"
+import reillyHeadshot from "../images/reilly-featherstone.jpg"
+---
+
+<section class="bio-section" id="about" aria-labelledby="bio-heading">
+  <div class="container">
+    <div class="bio-header">
+      <h2 id="bio-heading">Why I built ClicCymraeg</h2>
+    </div>
+
+    <div class="bio-card">
+      <div class="bio-avatar-wrap">
+        <Image
+          src={reillyHeadshot}
+          alt="Reilly Featherstone"
+          width={336}
+          height={504}
+          class="bio-avatar"
+          loading="lazy"
+        />
+        <div class="bio-identity">
+          <h3 class="bio-name">Reilly Featherstone</h3>
+          <p class="bio-role">Actor &amp; Welsh learner from Newport</p>
+        </div>
+      </div>
+
+      <div class="bio-content">
+        <div class="bio-story">
+          <p>
+            Like many people growing up in Wales, I had Welsh classes in school,
+            but by 18 I didn't really know much of anything. In 2017, I moved to
+            Carmarthen to study acting, and meeting so many Welsh speakers there
+            made me realise how useful it was. Alongside my degree, I learnt
+            enough Welsh to stumble my way through very basic conversations,
+            though between 2020 and 2024, I didn't really keep it up. At the start of 2025, I performed in a Welsh show called{" "}
+            <em>Salem</em> which we were lucky enough to take to the West End.
+            The fact that half of the cast were Welsh speakers reignited my
+            ambition to learn. Since then I've completed Mynediad with Dysgu
+            Cymraeg, skipped Sylfaen, and I'm now doing Canolradd, with the goal
+            of one day being cast in a Welsh-language show.
+          </p>
+          <p>
+            I've worked really hard on my speaking and have practised it a lot,
+            but understanding other people was still tough because I avoided
+            listening practice. Sitting down to watch something on S4C felt like
+            a massive hurdle. And whenever I missed a word or didn't understand
+            something, switching to English subtitles or pausing to Google it
+            was frustrating and took me right out of what I was watching. If I
+            tried to just keep going without looking it up, I had no clue what
+            was going on, so I felt like I had to. I wanted the definition right
+            there on screen, so I built ClicCymraeg to take away any excuse, and
+            I hope it makes watching S4C a bit easier for you too.
+          </p>
+        </div>
+
+        <div class="bio-links">
+          <a
+            href={SITE.personalSiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            reillyfeatherstone.com
+          </a>
+          <span class="bio-sep" aria-hidden="true">
+            &middot;
+          </span>
+          <a href={SITE.kofiUrl} target="_blank" rel="noopener noreferrer">
+            Support on Ko-fi
+          </a>
+          <span class="bio-sep" aria-hidden="true">
+            &middot;
+          </span>
+          <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bio-section {
+    padding: 40px 0 64px;
+  }
+
+  .bio-header {
+    max-width: 640px;
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+
+  .bio-header h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .bio-card {
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 36px;
+  }
+
+  .bio-avatar-wrap {
+    flex: 0 0 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .bio-avatar {
+    width: 180px;
+    height: 230px;
+    object-fit: cover;
+    object-position: center 15%;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    display: block;
+  }
+
+  .bio-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bio-identity {
+    margin-top: 12px;
+  }
+
+  .bio-name {
+    margin: 0 0 3px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  .bio-role {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  .bio-story {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--text-soft);
+    font-size: 0.93rem;
+    line-height: 1.62;
+  }
+
+  .bio-story p {
+    margin: 0;
+  }
+
+  .bio-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: 18px;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .bio-sep {
+    color: var(--text-muted);
+    opacity: 0.55;
+    user-select: none;
+  }
+
+  @media (max-width: 640px) {
+    .bio-section {
+      padding: 32px 0 48px;
+    }
+
+    .bio-card {
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .bio-avatar-wrap {
+      flex: none;
+    }
+
+    .bio-avatar {
+      width: 140px;
+      height: 178px;
+    }
+
+    .bio-identity {
+      text-align: center;
+    }
+
+    .bio-story {
+      font-size: 0.91rem;
+    }
+
+    .bio-links {
+      justify-content: center;
+      font-size: 0.84rem;
+    }
+  }
+</style>
