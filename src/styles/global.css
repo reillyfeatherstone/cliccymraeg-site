@@ -85,10 +85,31 @@ img {
   text-decoration: none;
 }
 
-.brand-logo {
-  height: 28px;
-  width: auto;
-  display: block;
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding-bottom: 5px;
+}
+
+.brand-cymraeg {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-cymraeg::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--amber);
 }
 
 .nav {

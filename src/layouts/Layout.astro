@@ -61,13 +61,10 @@ const ogImageUrl = Astro.site
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a href="/" class="brand">
-          <img
-            src="/icons/logo.svg"
-            alt="ClicCymraeg"
-            class="brand-logo"
-            height="28"
-          />
+        <a href="/" class="brand" aria-label="ClicCymraeg home">
+          <span class="brand-wordmark">
+            Clic<span class="brand-cymraeg">Cymraeg</span>
+          </span>
         </a>
         <nav class="nav" aria-label="Main navigation">
           <a href="/anki" class="nav-anki">Anki Guide</a>
