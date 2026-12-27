@@ -95,8 +95,8 @@ function findMatchingEnglish(cyCue, enCues) {
   return bestText;
 }
 
-const cyCues = parseVtt(path.join(siteDir, 'public', 'demo.cy.vtt'));
-const enCues = parseVtt(path.join(siteDir, 'public', 'demo.en.vtt'));
+const cyCues = parseVtt(path.join(siteDir, 'src', 'data', 'demo.cy.vtt'));
+const enCues = parseVtt(path.join(siteDir, 'src', 'data', 'demo.en.vtt'));
 const dictionary = loadDictionary();
 
 const dictMap = Object.create(null);
