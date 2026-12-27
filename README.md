@@ -1,6 +1,6 @@
 # ClicCymraeg Website
 
-Official landing page, AnkiConnect setup guide, and privacy policy for [ClicCymraeg](https://github.com/reillyfeatherstone/ClicCymraeg), built with [Astro](https://astro.build/) for Cloudflare Pages.
+Official landing page, AnkiConnect setup guide, and privacy policy for ClicCymraeg, built with [Astro](https://astro.build/) for Cloudflare Pages.
 
 ## Local Development
 
