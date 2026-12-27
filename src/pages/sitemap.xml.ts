@@ -6,6 +6,7 @@ export const GET: APIRoute = ({ site }) => {
   const baseUrl = (site?.toString() ?? 'https://cliccymraeg.reillyfeatherstone.com').replace(/\/$/, '');
 
   const urls = Object.keys(pageModules)
+    .filter((file) => !file.endsWith('/404.astro'))
     .map((file) => {
       const route = file
         .replace(/^\./, '')
