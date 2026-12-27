@@ -1,0 +1,309 @@
+---
+interface Review {
+  quote: string
+  author: string
+  source: string
+  url?: string
+}
+
+const initialReviews: Review[] = [
+  {
+    quote:
+      "I had suggested some of these improvements to S4C a few times, and at some point I stopped practicing with videos. This is a game changer, thanks a lot!",
+    author: "Gisella",
+    source: "Facebook",
+    url: "https://www.facebook.com/groups/8576703359/posts/10165328480668360/?comment_id=10165346297808360",
+  },
+  {
+    quote:
+      "Very useful. Saves a lot of clumsy and laborious toggling around from one language to another. Thank you very much for creating this valuable tool.",
+    author: "JT",
+    source: "Facebook",
+    url: "https://www.facebook.com/groups/8576703359/posts/10165328480668360/?comment_id=10165354159098360",
+  },
+  {
+    quote:
+      "Been using this to watch Y Golau: Dŵr. It's so handy and avoids the constant pausing, translating, going back to it. Da iawn a diolch!",
+    author: "Anonymous Welsh Learner",
+    source: "Reddit",
+    url: "https://www.reddit.com/r/learnwelsh/s/kYWPPk4qy2",
+  },
+  {
+    quote: "Whoa, this is crazy impressive!",
+    author: "Aran",
+    source: "SaySomethingIn",
+    url: "https://en.forum.saysomethingin.com/t/cliccymraeg-s4c-subtitles-for-learners/43085",
+  },
+  {
+    quote: "That's phenomenal! What a great resource!",
+    author: "Deborah",
+    source: "SaySomethingIn",
+    url: "https://en.forum.saysomethingin.com/t/cliccymraeg-s4c-subtitles-for-learners/43085",
+  },
+  {
+    quote:
+      "Wow stuff like this is why the internet is still worth being on! Every so often there's a gem. Thank you.",
+    author: "Anonymous Welsh Learner",
+    source: "Reddit",
+    url: "https://www.reddit.com/r/learnwelsh/s/ymcTLgu6XZ",
+  },
+]
+
+const moreReviews: Review[] = [
+  {
+    quote:
+      "Oh, that's really good! I just gave it a quick try and it works very nicely. Awesome job!",
+    author: "Suw",
+    source: "SaySomethingIn",
+    url: "https://en.forum.saysomethingin.com/t/cliccymraeg-s4c-subtitles-for-learners/43085",
+  },
+  {
+    quote:
+      "This is awesome! What a great idea, and what a great resource. Many thanks!",
+    author: "Colin",
+    source: "SaySomethingIn",
+    url: "https://en.forum.saysomethingin.com/t/cliccymraeg-s4c-subtitles-for-learners/43085",
+  },
+  {
+    quote:
+      "Thank you so much for this. It beats constantly flipping between Welsh and English subtitles.",
+    author: "Varada",
+    source: "SaySomethingIn",
+    url: "https://en.forum.saysomethingin.com/t/cliccymraeg-s4c-subtitles-for-learners/43085",
+  },
+  {
+    quote: "I tried it today, I love it, so useful.",
+    author: "Paul",
+    source: "Facebook",
+    url: "https://www.facebook.com/groups/8576703359/posts/10165328480668360/?comment_id=10165340344818360",
+  },
+  {
+    quote: "Wow, that's absolutely amazing!! Thank you so much!",
+    author: "Kay",
+    source: "Facebook",
+    url: "https://www.facebook.com/groups/8576703359/posts/10165328480668360/?comment_id=10165331738928360",
+  },
+  {
+    quote: "Brilliant work, diolch yn fawr.",
+    author: "Anonymous Welsh Learner",
+    source: "Reddit",
+    url: "https://www.reddit.com/r/learnwelsh/s/Y3qK2YzfQk",
+  },
+]
+---
+
+<section class="reviews-section" id="reviews" aria-labelledby="reviews-heading">
+  <div class="container">
+    <div class="reviews-header">
+      <h2 id="reviews-heading">What Welsh learners are saying</h2>
+    </div>
+
+    <div class="reviews-grid" id="reviews-grid">
+      {initialReviews.map((review) => (
+        <figure class="review-card">
+          <blockquote class="review-quote">
+            <p>&ldquo;{review.quote}&rdquo;</p>
+          </blockquote>
+          <figcaption class="review-meta">
+            <span class="review-author">{review.author}</span>
+            {review.url ? (
+              <a
+                href={review.url}
+                class="review-source"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {review.source}
+              </a>
+            ) : (
+              <span class="review-source">{review.source}</span>
+            )}
+          </figcaption>
+        </figure>
+      ))}
+      {moreReviews.map((review) => (
+        <figure class="review-card" data-extra-review hidden>
+          <blockquote class="review-quote">
+            <p>&ldquo;{review.quote}&rdquo;</p>
+          </blockquote>
+          <figcaption class="review-meta">
+            <span class="review-author">{review.author}</span>
+            {review.url ? (
+              <a
+                href={review.url}
+                class="review-source"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {review.source}
+              </a>
+            ) : (
+              <span class="review-source">{review.source}</span>
+            )}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="reviews-actions">
+      <button
+        type="button"
+        class="reviews-toggle-btn"
+        id="reviews-toggle"
+        aria-expanded="false"
+        aria-controls="reviews-grid"
+      >
+        Show more reviews
+      </button>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  ;(function () {
+    const toggle = document.getElementById("reviews-toggle")
+    const extras = Array.from(document.querySelectorAll("[data-extra-review]"))
+    if (!toggle || extras.length === 0) return
+
+    let expanded = false
+    toggle.addEventListener("click", () => {
+      expanded = !expanded
+      extras.forEach((el) => {
+        el.hidden = !expanded
+      })
+      toggle.setAttribute("aria-expanded", String(expanded))
+      toggle.textContent = expanded ? "Show fewer reviews" : "Show more reviews"
+    })
+  })()
+</script>
+
+<style>
+  .reviews-section {
+    padding: 56px 0 64px;
+  }
+
+  .reviews-header {
+    max-width: 640px;
+    margin: 0 auto 32px;
+    text-align: center;
+  }
+
+  .reviews-header h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .reviews-grid {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .review-card {
+    margin: 0;
+    padding: 22px 24px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .review-card[hidden] {
+    display: none;
+  }
+
+  .review-quote {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+
+  .review-quote p {
+    margin: 0;
+  }
+
+  .review-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .review-author {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .review-source {
+    font-size: 0.78rem;
+    color: var(--amber);
+    opacity: 0.9;
+    white-space: nowrap;
+  }
+
+  .reviews-actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .reviews-toggle-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background 0.15s ease;
+  }
+
+  .reviews-toggle-btn:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  @media (max-width: 900px) {
+    .reviews-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .reviews-section {
+      padding: 40px 0 48px;
+    }
+
+    .reviews-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .review-card {
+      padding: 18px 20px;
+      gap: 14px;
+    }
+
+    .review-quote {
+      font-size: 0.91rem;
+    }
+  }
+</style>
