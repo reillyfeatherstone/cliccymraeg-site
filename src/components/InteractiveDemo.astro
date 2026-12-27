@@ -332,54 +332,75 @@ const initialLookup = initialPart?.k
     </button>
   </div>
 
-  <div class="demo-settings">
-    <div class="setting-row setting-row--toggle">
-      <label class="setting-row-info" for="set-rewind">
-        <span class="setting-row-label">Rewind after hover</span>
-        <span class="setting-row-desc">Rewind when you move off a word to automatically hear the word again in context.</span>
-      </label>
-      <input type="checkbox" id="set-rewind" class="setting-checkbox" checked />
-    </div>
-
-    <div class="setting-row" id="set-rewind-row">
-      <label class="setting-row-info" for="set-rewind-mode">
-        <span class="setting-row-label">Rewind amount</span>
-        <span class="setting-row-desc">How far to rewind: back to the start of the current subtitle line, or by a set number of seconds.</span>
-      </label>
-      <select id="set-rewind-mode" class="setting-select">
-        <option value="line-start" selected>Start of line</option>
-        <option value="0.5">0.5s</option>
-        <option value="1">1s</option>
-        <option value="2">2s</option>
-      </select>
-    </div>
-
-    <div class="setting-row">
-      <label class="setting-row-info" for="set-history-hover">
-        <span class="setting-row-label">History hover</span>
-        <span class="setting-row-desc">Choose what appears when you hover subtitles inside the History drawer.</span>
-      </label>
-      <select id="set-history-hover" class="setting-select">
-        <option value="word">Word</option>
-        <option value="sentence">Sentence</option>
-        <option value="off" selected>Off</option>
-      </select>
-    </div>
-
-    <div class="shortcuts-list" aria-label="Keyboard shortcuts">
-      <div class="shortcuts-heading">Keyboard shortcuts</div>
-      <div class="shortcuts-col">
-        <div class="shortcut-row"><kbd>R</kbd><span>Replay current subtitle line</span></div>
-        <div class="shortcut-row"><kbd>A</kbd><span>Jump to previous line</span></div>
-        <div class="shortcut-row"><kbd>D</kbd><span>Jump to next line</span></div>
+  <details class="demo-settings-dropdown">
+    <summary class="demo-settings-toggle">
+      <div class="demo-settings-toggle-text">
+        <span class="demo-settings-toggle-title">Demo settings &amp; shortcuts</span>
+        <span class="demo-settings-toggle-hint">Try editing the settings to see what ClicCymraeg can do</span>
       </div>
-      <div class="shortcuts-col">
-        <div class="shortcut-row"><kbd>C</kbd><span>Toggle Welsh subtitles</span></div>
-        <div class="shortcut-row"><kbd>E</kbd><span>Toggle English subtitles</span></div>
-        <div class="shortcut-row"><kbd>H</kbd><span>Open subtitle history drawer</span></div>
+      <svg
+        class="demo-settings-chevron"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </summary>
+
+    <div class="demo-settings">
+      <div class="setting-row setting-row--toggle">
+        <label class="setting-row-info" for="set-rewind">
+          <span class="setting-row-label">Rewind after hover</span>
+          <span class="setting-row-desc">Rewind when you move off a word to automatically hear the word again in context.</span>
+        </label>
+        <input type="checkbox" id="set-rewind" class="setting-checkbox" checked />
+      </div>
+
+      <div class="setting-row" id="set-rewind-row">
+        <label class="setting-row-info" for="set-rewind-mode">
+          <span class="setting-row-label">Rewind amount</span>
+          <span class="setting-row-desc">How far to rewind: back to the start of the current subtitle line, or by a set number of seconds.</span>
+        </label>
+        <select id="set-rewind-mode" class="setting-select">
+          <option value="line-start" selected>Start of line</option>
+          <option value="0.5">0.5s</option>
+          <option value="1">1s</option>
+          <option value="2">2s</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-row-info" for="set-history-hover">
+          <span class="setting-row-label">History hover</span>
+          <span class="setting-row-desc">Choose what appears when you hover subtitles inside the History drawer.</span>
+        </label>
+        <select id="set-history-hover" class="setting-select">
+          <option value="word">Word</option>
+          <option value="sentence">Sentence</option>
+          <option value="off" selected>Off</option>
+        </select>
+      </div>
+
+      <div class="shortcuts-list" aria-label="Keyboard shortcuts">
+        <div class="shortcuts-heading">Keyboard shortcuts</div>
+        <div class="shortcuts-col">
+          <div class="shortcut-row"><kbd>R</kbd><span>Replay current subtitle line</span></div>
+          <div class="shortcut-row"><kbd>A</kbd><span>Jump to previous line</span></div>
+          <div class="shortcut-row"><kbd>D</kbd><span>Jump to next line</span></div>
+        </div>
+        <div class="shortcuts-col">
+          <div class="shortcut-row"><kbd>C</kbd><span>Toggle Welsh subtitles</span></div>
+          <div class="shortcut-row"><kbd>E</kbd><span>Toggle English subtitles</span></div>
+          <div class="shortcut-row"><kbd>H</kbd><span>Open subtitle history drawer</span></div>
+        </div>
       </div>
     </div>
-  </div>
+  </details>
 </div>
 
 <script>
@@ -2881,11 +2902,11 @@ const initialLookup = initialPart?.k
 
   /* Subtitle switcher & settings below player */
   .demo-controls-below {
-    margin-top: 32px;
+    margin-top: 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 36px;
+    gap: 20px;
   }
 
   .sub-mode-bar {
@@ -2920,12 +2941,79 @@ const initialLookup = initialPart?.k
     color: var(--amber);
   }
 
-  .demo-settings {
+  .demo-settings-dropdown {
     width: 100%;
     max-width: 620px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s ease;
+  }
+
+  .demo-settings-dropdown[open] {
+    border-color: var(--border-strong);
+  }
+
+  .demo-settings-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .demo-settings-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .demo-settings-toggle-text {
     display: flex;
     flex-direction: column;
-    gap: 26px;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .demo-settings-toggle-title {
+    color: var(--text);
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+
+  .demo-settings-toggle:hover .demo-settings-toggle-title {
+    color: #ffffff;
+  }
+
+  .demo-settings-toggle-hint {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .demo-settings-chevron {
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition:
+      transform 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .demo-settings-dropdown[open] .demo-settings-chevron {
+    transform: rotate(180deg);
+    color: var(--amber);
+  }
+
+  .demo-settings {
+    width: 100%;
+    padding: 20px 18px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
     font-size: 0.92rem;
   }
 
@@ -2976,7 +3064,7 @@ const initialLookup = initialPart?.k
   .setting-select {
     appearance: none;
     -webkit-appearance: none;
-    background-color: var(--bg-elevated);
+    background-color: var(--bg);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
@@ -3042,7 +3130,7 @@ const initialLookup = initialPart?.k
     height: 34px;
     padding: 0 9px;
     border-radius: 6px;
-    background: var(--bg-elevated);
+    background: var(--bg);
     border: 1px solid var(--border-strong);
     color: var(--amber);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
