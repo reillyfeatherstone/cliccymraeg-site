@@ -1,0 +1,228 @@
+---
+import { SITE } from "../config"
+
+interface FaqItem {
+  question: string
+  answer: string
+  note?: string
+  link?: { href: string; label: string; external?: boolean }
+}
+
+const faqs: FaqItem[] = [
+  {
+    question: "Which browsers are supported?",
+    answer:
+      "ClicCymraeg is a desktop browser extension that works with Chrome and Chromium-based browsers such as Edge and Brave, with Firefox support coming soon. Because mobile browsers do not support this type of extension on S4C Clic, it is designed for desktop.",
+  },
+  {
+    question: "Does it work on every S4C Clic programme?",
+    answer:
+      'Under the hood, ClicCymraeg uses the subtitles provided by S4C, so it works on any programme that includes Welsh subtitles. Programmes without Welsh subtitles, such as some live broadcasts or news bulletins, will not show interactive words. Likewise, dual English subtitles and the "Show English sentence" button only work when S4C provides English subtitles for that programme.',
+  },
+  {
+    question: "Is ClicCymraeg free? Do I need an account?",
+    answer:
+      "Yes, it is completely free with no account, ads, or paywall. The Welsh dictionary, subtitle history, and watch time tracker all run locally in your browser.",
+    note: "As an independent developer, I've built ClicCymraeg as a passion project for the Welsh learning community. That being said, support from users goes a long way in helping me dedicate more time to improving and maintaining it.",
+    link: {
+      href: SITE.kofiUrl,
+      label: "Support the project",
+      external: true,
+    },
+  },
+  {
+    question: "Does it handle Welsh mutations and verb forms?",
+    answer:
+      "Yes. Hovering over a word automatically resolves soft, nasal, and aspirate mutations, common contractions like mae'n and i'r, and many conjugated forms back to the original word.",
+  },
+  {
+    question: "How does Anki flashcard export work?",
+    answer:
+      "ClicCymraeg connects to the desktop Anki app through the free AnkiConnect add-on. With one click, it creates a flashcard with the word, English definition, Welsh and English sentences, a video screenshot, and the audio clip.",
+    link: { href: "/anki", label: "Read the Anki setup guide" },
+  },
+  {
+    question: "What if I spot a missing word or wrong definition?",
+    answer:
+      "You can report any missing or inaccurate definition directly from the word popup inside the extension. Every report helps improve the Welsh dictionary for everyone.",
+  },
+  {
+    question: "How do I report a bug or request a feature?",
+    answer:
+      "You can send bug reports, general feedback, or feature ideas using the feedback button inside the extension popup, or by emailing",
+    link: { href: `mailto:${SITE.contactEmail}`, label: SITE.contactEmail },
+  },
+]
+---
+
+<section class="faq-section" id="faq" aria-labelledby="faq-heading">
+  <div class="container">
+    <div class="faq-header">
+      <h2 id="faq-heading">Frequently asked questions</h2>
+    </div>
+
+    <div class="faq-list">
+      {
+        faqs.map((item) => (
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>{item.question}</span>
+              <svg
+                class="faq-chevron"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                {item.answer}
+                {!item.note && item.link && (
+                  <>
+                    {" "}
+                    <a
+                      href={item.link.href}
+                      target={item.link.external ? "_blank" : undefined}
+                      rel={
+                        item.link.external ? "noopener noreferrer" : undefined
+                      }
+                    >{item.link.label}</a>.
+                  </>
+                )}
+              </p>
+              {item.note && (
+                <p>
+                  {item.note}
+                  {item.link && (
+                    <>
+                      {" "}
+                      <a
+                        href={item.link.href}
+                        target={item.link.external ? "_blank" : undefined}
+                        rel={
+                          item.link.external ? "noopener noreferrer" : undefined
+                        }
+                      >{item.link.label}</a>.
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-section {
+    padding: 56px 0 64px;
+  }
+
+  .faq-header {
+    max-width: 640px;
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+
+  .faq-header h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .faq-list {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .faq-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s ease;
+  }
+
+  .faq-item[open] {
+    border-color: var(--border-strong);
+  }
+
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-size: 0.98rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-question:hover {
+    color: #ffffff;
+  }
+
+  .faq-chevron {
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition:
+      transform 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+    color: var(--amber);
+  }
+
+  .faq-answer {
+    padding: 0 20px 18px;
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .faq-answer p {
+    margin: 0;
+  }
+
+  .faq-answer p + p {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .faq-section {
+      padding: 40px 0 48px;
+    }
+
+    .faq-question {
+      padding: 14px 16px;
+      font-size: 0.94rem;
+    }
+
+    .faq-answer {
+      padding: 0 16px 16px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
