@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 const pageModules = import.meta.glob('./**/*.astro');
 
 export const GET: APIRoute = ({ site }) => {
-  const baseUrl = (site?.toString() ?? 'https://clic.reillyfeatherstone.com').replace(/\/$/, '');
+  const baseUrl = (site?.toString() ?? 'https://cliccymraeg.reillyfeatherstone.com').replace(/\/$/, '');
 
   const urls = Object.keys(pageModules)
     .map((file) => {

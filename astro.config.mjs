@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://clic.reillyfeatherstone.com',
+  site: 'https://cliccymraeg.reillyfeatherstone.com',
   output: 'static',
 });

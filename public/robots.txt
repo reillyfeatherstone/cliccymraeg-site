@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clic.reillyfeatherstone.com/sitemap.xml
+Sitemap: https://cliccymraeg.reillyfeatherstone.com/sitemap.xml
