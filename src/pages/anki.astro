@@ -1,11 +1,23 @@
 ---
 import { SITE } from "../config"
 import Layout from "../layouts/Layout.astro"
+import { createAnkiHowToNode } from "../lib/schema"
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.toString()
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Anki Setup Guide", path: "/anki/" },
+]
+const structuredData = [createAnkiHowToNode(canonicalUrl)]
 ---
 
 <Layout
   title="Anki Setup Guide"
   description="How to connect ClicCymraeg to Anki via AnkiConnect to export Welsh flashcards with sentences, translations, screenshots, and audio."
+  breadcrumbs={breadcrumbs}
+  structuredData={structuredData}
 >
   <section class="prose-wrap">
     <div class="container prose">

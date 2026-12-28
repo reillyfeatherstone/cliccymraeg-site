@@ -1,5 +1,11 @@
 ---
 import { SITE } from "../config"
+import {
+  buildPageJsonLd,
+  serializeJsonLd,
+  type BreadcrumbItem,
+  type SchemaNode,
+} from "../lib/schema"
 import "../styles/global.css"
 
 interface Props {
@@ -7,6 +13,10 @@ interface Props {
   description?: string
   image?: string
   imageAlt?: string
+  pageAboutId?: string
+  dateModified?: string
+  breadcrumbs?: BreadcrumbItem[]
+  structuredData?: SchemaNode[]
 }
 
 const {
@@ -14,17 +24,33 @@ const {
   description = SITE.description,
   image = "/og-image.jpg",
   imageAlt = `${SITE.name}: ${SITE.tagline}`,
+  pageAboutId,
+  dateModified,
+  breadcrumbs,
+  structuredData = [],
 } = Astro.props
 const fullTitle =
   title === SITE.name
     ? `${SITE.name} - ${SITE.tagline}`
     : `${title} - ${SITE.name}`
+const siteUrl = Astro.site?.toString() ?? Astro.url.origin
 const canonicalUrl = Astro.site
   ? new URL(Astro.url.pathname, Astro.site).toString()
   : Astro.url.toString()
 const ogImageUrl = Astro.site
   ? new URL(image, Astro.site).toString()
   : image
+const jsonLd = buildPageJsonLd({
+  siteUrl,
+  canonicalUrl,
+  title: fullTitle,
+  description,
+  imageUrl: ogImageUrl,
+  pageAboutId,
+  dateModified,
+  breadcrumbs,
+  extraNodes: structuredData,
+})
 ---
 
 <!doctype html>
@@ -57,6 +83,7 @@ const ogImageUrl = Astro.site
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="sitemap" href="/sitemap.xml" />
     <title>{fullTitle}</title>
+    <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
   </head>
   <body>
     <header class="site-header">

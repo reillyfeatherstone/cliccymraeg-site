@@ -1,11 +1,18 @@
 ---
 import { SITE } from '../config';
 import Layout from '../layouts/Layout.astro';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy Policy', path: '/privacy/' },
+];
 ---
 
 <Layout
   title="Privacy Policy"
   description="ClicCymraeg Privacy Policy: offline-first by default, with no analytics, ads, or background tracking."
+  dateModified="2026-12-26"
+  breadcrumbs={breadcrumbs}
 >
   <section class="prose-wrap">
     <div class="container prose">
