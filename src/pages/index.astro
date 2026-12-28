@@ -49,12 +49,17 @@ const structuredData = [
           Learn Welsh with <span class="accent">S4C Clic</span>
         </h1>
         <p class="hero-lead">
-          ClicCymraeg is a free browser extension for S4C Clic that translates
-          Welsh subtitles on hover, so you spend more time watching and less
-          time searching dictionaries.
+          A free browser extension for S4C Clic that translates Welsh subtitles
+          on hover and lets you watch with both Welsh and English subtitles at
+          the same time, so you spend more time watching and less time searching
+          dictionaries.
         </p>
 
-        <div class="hero-cta install-cta" id="install-cta" data-highlight-on-try="true">
+        <div
+          class="hero-cta install-cta"
+          id="install-cta"
+          data-highlight-on-try="true"
+        >
           <a
             href={SITE.chromeStoreUrl}
             class="btn btn-primary"
@@ -64,27 +69,25 @@ const structuredData = [
           >
             Download for Chrome
           </a>
-          {
-            SITE.firefoxAddonsUrl ? (
-              <a
-                href={SITE.firefoxAddonsUrl}
-                class="btn btn-primary"
-                data-browser="firefox"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Download for Firefox
-              </a>
-            ) : (
-              <span
-                class="btn btn-secondary btn-disabled"
-                data-browser="firefox"
-                aria-disabled="true"
-              >
-                Firefox (Coming soon)
-              </span>
-            )
-          }
+          {SITE.firefoxAddonsUrl ? (
+            <a
+              href={SITE.firefoxAddonsUrl}
+              class="btn btn-primary"
+              data-browser="firefox"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download for Firefox
+            </a>
+          ) : (
+            <span
+              class="btn btn-secondary btn-disabled"
+              data-browser="firefox"
+              aria-disabled="true"
+            >
+              Firefox (Coming soon)
+            </span>
+          )}
           <button
             type="button"
             class="other-browser-btn"
@@ -117,7 +120,8 @@ const structuredData = [
           Start learning with <span class="accent">S4C Clic</span>
         </h2>
         <p class="bottom-cta-lead">
-          Free, lightweight, and works directly inside the S4C Clic video player.
+          Free, lightweight, and works directly inside the S4C Clic video
+          player.
         </p>
         <div class="hero-cta install-cta">
           <a
@@ -129,27 +133,25 @@ const structuredData = [
           >
             Download for Chrome
           </a>
-          {
-            SITE.firefoxAddonsUrl ? (
-              <a
-                href={SITE.firefoxAddonsUrl}
-                class="btn btn-primary"
-                data-browser="firefox"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Download for Firefox
-              </a>
-            ) : (
-              <span
-                class="btn btn-secondary btn-disabled"
-                data-browser="firefox"
-                aria-disabled="true"
-              >
-                Firefox (Coming soon)
-              </span>
-            )
-          }
+          {SITE.firefoxAddonsUrl ? (
+            <a
+              href={SITE.firefoxAddonsUrl}
+              class="btn btn-primary"
+              data-browser="firefox"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download for Firefox
+            </a>
+          ) : (
+            <span
+              class="btn btn-secondary btn-disabled"
+              data-browser="firefox"
+              aria-disabled="true"
+            >
+              Firefox (Coming soon)
+            </span>
+          )}
           <button
             type="button"
             class="other-browser-btn"
@@ -178,9 +180,7 @@ const structuredData = [
     let highlightTimer = null
     let highlightCancelled = false
 
-    const heroCta = containers.find(
-      (c) => c.dataset.highlightOnTry === "true",
-    )
+    const heroCta = containers.find((c) => c.dataset.highlightOnTry === "true")
 
     function showAllBrowsers() {
       containers.forEach((container) => {

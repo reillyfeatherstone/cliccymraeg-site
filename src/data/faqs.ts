@@ -9,6 +9,12 @@ export interface FaqItem {
 
 export const faqs: FaqItem[] = [
   {
+    question:
+      "Can I watch S4C Clic with Welsh and English subtitles at the same time?",
+    answer:
+      'Yes. ClicCymraeg lets you display dual Welsh and English subtitles simultaneously on any S4C Clic programme that provides both subtitle tracks. You can also keep English hidden and use the "Show English sentence" button whenever you want to check a line, while hovering over any Welsh word for an instant translation.',
+  },
+  {
     question: "Which browsers are supported?",
     answer:
       "ClicCymraeg is a desktop browser extension that works with Chrome and Chromium-based browsers such as Edge and Brave, with Firefox support coming soon. Because mobile browsers do not support this type of extension on S4C Clic, it is designed for desktop.",

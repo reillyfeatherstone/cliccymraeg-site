@@ -102,11 +102,12 @@ export function createSoftwareApplicationNode(siteUrl: string): SchemaNode {
     publisher: { "@id": PERSON_ID },
     featureList: [
       "Instant Welsh-to-English subtitle translations on hover for S4C Clic",
+      "Watch S4C Clic with dual Welsh and English subtitles at the same time, or reveal the English translation on demand",
       "Automatic resolution of Welsh mutations, contractions, and conjugated verb forms",
       "Offline-first Welsh dictionary running locally in your browser",
-      "Dual Welsh and English subtitles with sentence toggle",
       "One-click Anki flashcard export with sentences, screenshots, and audio via AnkiConnect",
       "Local S4C Clic watch-time tracker and subtitle history",
+      "Privacy-first and free: no account required, no ads, and no analytics or tracking",
     ],
   }
 }
