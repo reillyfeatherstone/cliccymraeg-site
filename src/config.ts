@@ -3,7 +3,7 @@ export const SITE = {
   tagline: "Hover Translate & Dual Subtitles for S4C Clic",
   description:
     "Free browser extension for S4C Clic: translate Welsh subtitles on hover and watch S4C Clic with both Welsh and English subtitles at the same time.",
-  version: "0.3.0",
+  version: "0.3.1",
   chromeStoreUrl:
     "https://chromewebstore.google.com/detail/nhejabkgoafjpnaoefemmpaikepoaalk",
   // Add Firefox Add-ons URL once live
