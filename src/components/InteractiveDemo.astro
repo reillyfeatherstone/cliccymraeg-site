@@ -21,9 +21,10 @@ const initialLookup = initialPart?.k
     class="s4c-video"
     data-src={SITE.demoVideoUrl}
     poster="/demo-poster.webp"
-    preload="none"
+    preload="metadata"
     muted
     playsinline
+    webkit-playsinline
   ></video>
 
   <div class="s4c-topbar">
@@ -518,18 +519,26 @@ const initialLookup = initialPart?.k
   let pausedByHover = false;
   let justDismissedTooltip = false;
   let isScrubbing = false;
+  let mediaLoaded = false;
   let mediaInitPromise: Promise<void> | null = null;
   let historyOpen = false;
   let historyHoverMode: HistoryHoverMode = 'off';
   let lastHistorySig = '';
   let pendingHistoryRender = false;
 
-  async function ensureMediaLoaded(startTime = 0): Promise<void> {
-    if (!video) return;
+  function ensureMediaLoaded(startTime = 0): Promise<void> {
+    if (!video) return Promise.resolve();
+    if (mediaLoaded) return Promise.resolve();
     if (mediaInitPromise) return mediaInitPromise;
 
     const mediaUrl = video.dataset.src ?? '';
-    if (!mediaUrl) return;
+    if (!mediaUrl) return Promise.resolve();
+
+    if (!mediaUrl.endsWith('.m3u8') || video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = mediaUrl;
+      mediaLoaded = true;
+      return (mediaInitPromise = Promise.resolve());
+    }
 
     mediaInitPromise = (async () => {
       try {
@@ -550,6 +559,7 @@ const initialLookup = initialPart?.k
               hls.on(Hls.Events.MANIFEST_PARSED, () => {
                 if (!settled) {
                   settled = true;
+                  mediaLoaded = true;
                   resolve();
                 }
               });
@@ -570,10 +580,12 @@ const initialLookup = initialPart?.k
           }
           if (video.canPlayType('application/vnd.apple.mpegurl')) {
             video.src = mediaUrl;
+            mediaLoaded = true;
             return;
           }
         }
         video.src = mediaUrl;
+        mediaLoaded = true;
       } catch (err) {
         console.error('[demo-media] init failed:', err);
         mediaInitPromise = null;
@@ -1036,15 +1048,26 @@ const initialLookup = initialPart?.k
     }
   }
 
-  async function togglePlay() {
+  function togglePlay() {
     if (!video) return;
     pausedByHover = false;
     if (video.paused || video.ended) {
       hasStartedPlayback = true;
       userInteracted = true;
       hideTooltip(false);
-      await ensureMediaLoaded(video.currentTime || 0);
-      void video.play().catch((err) => console.warn('[demo-play]', err));
+      const start = () =>
+        void video.play().catch((err) => {
+          if (!video.muted) {
+            video.muted = true;
+            autoUnmutedOnce = false;
+            syncMuteIcon();
+            void video.play().catch((e) => console.warn('[demo-play]', e));
+          } else {
+            console.warn('[demo-play]', err);
+          }
+        });
+      if (mediaLoaded) start();
+      else void ensureMediaLoaded(video.currentTime || 0).then(start).catch(() => {});
     } else {
       video.pause();
     }
@@ -1429,6 +1452,7 @@ const initialLookup = initialPart?.k
     if (autoUnmutedOnce || !video || !video.muted) return;
     const isPlaying = !video.paused && !video.ended;
     if (!isPlaying && !fromGesture) return;
+    if (!isPlaying) return;
     autoUnmutedOnce = true;
     video.muted = false;
     syncMuteIcon();
