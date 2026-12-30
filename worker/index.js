@@ -473,13 +473,10 @@ function handleDownloadRedirect(request) {
     )
   const isFirefox =
     !isMobile && /Firefox\//i.test(ua) && !/Seamonkey\//i.test(ua)
-  const isEdgeOrOpera =
-    /Edg\/|OPR\/|Opera|SamsungBrowser\/|UCBrowser\//i.test(ua)
-  const isChrome =
-    !isMobile && !isFirefox && !isEdgeOrOpera && /Chrome\//i.test(ua)
+  const isChromium = !isMobile && !isFirefox && /Chrome\//i.test(ua)
 
   let target = SITE_URL
-  if (isChrome) {
+  if (isChromium) {
     target = CHROME_STORE_URL
   } else if (isFirefox) {
     target = FIREFOX_ADDONS_URL

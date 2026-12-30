@@ -416,10 +416,13 @@ const structuredData = [
       )
     const isFirefox =
       !isMobile && /Firefox\//i.test(ua) && !/Seamonkey\//i.test(ua)
-    const isEdgeOrOpera =
-      /Edg\/|OPR\/|Opera|SamsungBrowser\/|UCBrowser\//i.test(ua)
+    const isOtherChromium =
+      Boolean(navigator.brave) ||
+      /Edg\/|OPR\/|Opera|Vivaldi\/|SamsungBrowser\/|UCBrowser\/|YaBrowser\//i.test(
+        ua,
+      )
     const isChrome =
-      !isMobile && !isFirefox && !isEdgeOrOpera && /Chrome\//i.test(ua)
+      !isMobile && !isFirefox && /Chrome\//i.test(ua)
 
     let highlightTimer = null
     let highlightCancelled = false
@@ -475,7 +478,10 @@ const structuredData = [
           el.hidden = true
         })
         if (mobileShowDesktopBtn) mobileShowDesktopBtn.hidden = true
-        if (chromeBtn) chromeBtn.style.display = ""
+        if (chromeBtn) {
+          chromeBtn.style.display = ""
+          chromeBtn.textContent = "Download for Chrome"
+        }
         if (firefoxBtn) firefoxBtn.style.display = ""
         if (otherBtn) otherBtn.hidden = true
         container.classList.add("has-two-ctas")
@@ -519,6 +525,9 @@ const structuredData = [
         if (otherBtn) otherBtn.hidden = false
       } else if (isChrome && firefoxBtn) {
         firefoxBtn.style.display = "none"
+        if (chromeBtn && isOtherChromium) {
+          chromeBtn.textContent = "Download extension"
+        }
         if (otherBtn) otherBtn.hidden = false
       } else {
         container.classList.add("has-two-ctas")
