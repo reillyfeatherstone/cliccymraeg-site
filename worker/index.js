@@ -262,18 +262,30 @@ async function handleUnsubscribe(request, env) {
     )
   }
 
+  const segmentId = env.RESEND_SEGMENT_ID || env.RESEND_AUDIENCE_ID
+
   try {
-    const res = await fetch(
-      `https://api.resend.com/contacts/${encodeURIComponent(email)}`,
-      {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ unsubscribed: true }),
-      },
-    )
+    const res = segmentId
+      ? await fetch(
+          `https://api.resend.com/contacts/${encodeURIComponent(email)}/segments/${encodeURIComponent(segmentId)}`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            },
+          },
+        )
+      : await fetch(
+          `https://api.resend.com/contacts/${encodeURIComponent(email)}`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${env.RESEND_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ unsubscribed: true }),
+          },
+        )
 
     if (!res.ok && res.status !== 404) {
       const detail = await res.text().catch(() => "")
@@ -308,7 +320,7 @@ async function handleUnsubscribe(request, env) {
   return htmlPageResponse(
     "Unsubscribed",
     "You've been unsubscribed",
-    `<strong>${escapeHtml(email)}</strong> has been unsubscribed from future ClicCymraeg updates.`,
+    `<strong>${escapeHtml(email)}</strong> has been unsubscribed from future updates.`,
     200,
   )
 }
