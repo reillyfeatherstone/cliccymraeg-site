@@ -2,6 +2,7 @@
 import BioSection from "../components/BioSection.astro"
 import FaqSection from "../components/FaqSection.astro"
 import InteractiveDemo from "../components/InteractiveDemo.astro"
+import MobileCaptureModal from "../components/MobileCaptureModal.astro"
 import ReviewsSection from "../components/ReviewsSection.astro"
 import WatchTimeDemo from "../components/WatchTimeDemo.astro"
 import { SITE } from "../config"
@@ -90,6 +91,66 @@ const structuredData = [
           )}
           <button
             type="button"
+            class="btn btn-primary"
+            data-mobile-cta
+            data-open-send-modal
+            hidden
+          >
+            <svg
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            Send to my computer
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-mobile-cta
+            data-share-site
+            hidden
+          >
+            <svg
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.59 13.51 6.83 3.98" />
+              <path d="m15.41 6.51-6.82 3.98" />
+            </svg>
+            <span data-share-label>Share with a friend</span>
+          </button>
+          <button
+            type="button"
+            class="other-browser-btn"
+            data-mobile-show-desktop
+            hidden
+          >
+            View desktop links
+          </button>
+          <button
+            type="button"
             class="other-browser-btn"
             data-other-browser
             hidden
@@ -154,6 +215,66 @@ const structuredData = [
           )}
           <button
             type="button"
+            class="btn btn-primary"
+            data-mobile-cta
+            data-open-send-modal
+            hidden
+          >
+            <svg
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              width="17"
+              height="17"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            Send to my computer
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-mobile-cta
+            data-share-site
+            hidden
+          >
+            <svg
+              class="btn-icon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.59 13.51 6.83 3.98" />
+              <path d="m15.41 6.51-6.82 3.98" />
+            </svg>
+            <span data-share-label>Share with a friend</span>
+          </button>
+          <button
+            type="button"
+            class="other-browser-btn"
+            data-mobile-show-desktop
+            hidden
+          >
+            View desktop links
+          </button>
+          <button
+            type="button"
             class="other-browser-btn"
             data-other-browser
             hidden
@@ -164,6 +285,7 @@ const structuredData = [
       </div>
     </div>
   </section>
+  <MobileCaptureModal />
 </Layout>
 
 <script is:inline>
@@ -172,10 +294,19 @@ const structuredData = [
     if (containers.length === 0) return
 
     const ua = navigator.userAgent || ""
-    const isFirefox = /Firefox\//i.test(ua) && !/Seamonkey\//i.test(ua)
+    const isIpadDesktopUa =
+      navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1
+    const isMobile =
+      isIpadDesktopUa ||
+      /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(
+        ua,
+      )
+    const isFirefox =
+      !isMobile && /Firefox\//i.test(ua) && !/Seamonkey\//i.test(ua)
     const isEdgeOrOpera =
       /Edg\/|OPR\/|Opera|SamsungBrowser\/|UCBrowser\//i.test(ua)
-    const isChrome = !isFirefox && !isEdgeOrOpera && /Chrome\//i.test(ua)
+    const isChrome =
+      !isMobile && !isFirefox && !isEdgeOrOpera && /Chrome\//i.test(ua)
 
     let highlightTimer = null
     let highlightCancelled = false
@@ -187,6 +318,13 @@ const structuredData = [
         const chromeBtn = container.querySelector('[data-browser="chrome"]')
         const firefoxBtn = container.querySelector('[data-browser="firefox"]')
         const otherBtn = container.querySelector("[data-other-browser]")
+        const mobileShowDesktopBtn = container.querySelector(
+          "[data-mobile-show-desktop]",
+        )
+        container.querySelectorAll("[data-mobile-cta]").forEach((el) => {
+          el.hidden = true
+        })
+        if (mobileShowDesktopBtn) mobileShowDesktopBtn.hidden = true
         if (chromeBtn) chromeBtn.style.display = ""
         if (firefoxBtn) firefoxBtn.style.display = ""
         if (otherBtn) otherBtn.hidden = true
@@ -204,8 +342,21 @@ const structuredData = [
       const chromeBtn = container.querySelector('[data-browser="chrome"]')
       const firefoxBtn = container.querySelector('[data-browser="firefox"]')
       const otherBtn = container.querySelector("[data-other-browser]")
+      const mobileCtas = container.querySelectorAll("[data-mobile-cta]")
+      const mobileShowDesktopBtn = container.querySelector(
+        "[data-mobile-show-desktop]",
+      )
 
-      if (isFirefox && chromeBtn) {
+      if (isMobile) {
+        if (chromeBtn) chromeBtn.style.display = "none"
+        if (firefoxBtn) firefoxBtn.style.display = "none"
+        if (otherBtn) otherBtn.hidden = true
+        mobileCtas.forEach((el) => {
+          el.hidden = false
+        })
+        if (mobileShowDesktopBtn) mobileShowDesktopBtn.hidden = false
+        container.classList.add("has-two-ctas")
+      } else if (isFirefox && chromeBtn) {
         chromeBtn.style.display = "none"
         if (otherBtn) otherBtn.hidden = false
       } else if (isChrome && firefoxBtn) {
@@ -218,9 +369,12 @@ const structuredData = [
       if (otherBtn) {
         otherBtn.addEventListener("click", showAllBrowsers)
       }
+      if (mobileShowDesktopBtn) {
+        mobileShowDesktopBtn.addEventListener("click", showAllBrowsers)
+      }
     })
 
-    if ((isChrome || isFirefox) && heroCta) {
+    if ((isChrome || isFirefox || isMobile) && heroCta) {
       window.addEventListener(
         "cliccymraeg:demo-tried",
         () => {

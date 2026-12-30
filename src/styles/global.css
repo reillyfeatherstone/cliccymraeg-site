@@ -20,6 +20,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   background: var(--bg);
 }
@@ -164,8 +168,10 @@ img {
   gap: 8px;
   padding: 11px 20px;
   border-radius: var(--radius-sm);
+  font-family: inherit;
   font-weight: 600;
   font-size: 0.95rem;
+  line-height: 1.55;
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
@@ -174,6 +180,10 @@ img {
 
 .btn:hover {
   text-decoration: none;
+}
+
+.btn-icon {
+  flex-shrink: 0;
 }
 
 .btn-primary {

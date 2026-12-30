@@ -6,8 +6,8 @@ export const SITE = {
   version: "0.3.1",
   chromeStoreUrl:
     "https://chromewebstore.google.com/detail/nhejabkgoafjpnaoefemmpaikepoaalk",
-  // Add Firefox Add-ons URL once live
-  firefoxAddonsUrl: "",
+  firefoxAddonsUrl:
+    "https://addons.mozilla.org/en-GB/firefox/addon/cliccymraeg/",
   kofiUrl: "https://ko-fi.com/reillyfeatherstone",
   personalSiteUrl: "https://reillyfeatherstone.com",
   s4cClicUrl: "https://www.s4c.cymru/clic/",

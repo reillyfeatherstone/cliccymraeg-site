@@ -17,7 +17,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Which browsers are supported?",
     answer:
-      "ClicCymraeg is a desktop browser extension that works with Chrome and Chromium-based browsers such as Edge and Brave, with Firefox support coming soon. Because mobile browsers do not support this type of extension on S4C Clic, it is designed for desktop.",
+      "ClicCymraeg is a desktop browser extension that works with Chrome, Firefox, and Chromium-based browsers such as Edge and Brave. Because mobile browsers do not support this type of extension on S4C Clic, it is designed for desktop.",
   },
   {
     question: "Does it work on every S4C Clic programme?",

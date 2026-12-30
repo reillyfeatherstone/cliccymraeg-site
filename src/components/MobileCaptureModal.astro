@@ -1,0 +1,624 @@
+---
+const siteUrl = Astro.site?.toString().replace(/\/$/, "") ??
+  "https://cliccymraeg.reillyfeatherstone.com"
+---
+
+<dialog
+  id="send-to-computer-modal"
+  class="capture-dialog"
+  aria-labelledby="capture-dialog-title"
+  data-site-url={siteUrl}
+>
+  <div class="capture-dialog-card">
+    <button
+      type="button"
+      class="capture-close"
+      data-close-capture
+      aria-label="Close dialog"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+
+    <div data-capture-form-view>
+      <div class="capture-badge" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8" />
+          <path d="M12 17v4" />
+        </svg>
+      </div>
+
+      <h2 id="capture-dialog-title" class="capture-title">
+        Send to your computer
+      </h2>
+      <p class="capture-subtitle">
+        ClicCymraeg is a desktop browser extension. Enter your email and we'll
+        send you the links to install it next time you're at your computer.
+      </p>
+
+      <form class="capture-form" data-capture-form novalidate>
+        <label for="capture-email-input" class="sr-only">Email address</label>
+        <input
+          id="capture-email-input"
+          name="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          required
+          class="capture-input"
+        />
+
+        <!-- Honeypot field -->
+        <input
+          name="hp_check"
+          type="text"
+          tabindex="-1"
+          autocomplete="new-password"
+          aria-hidden="true"
+          class="capture-honeypot"
+        />
+
+        <p class="capture-error" data-capture-error role="alert" hidden></p>
+
+        <button
+          type="submit"
+          class="btn btn-primary capture-submit"
+          data-capture-submit
+        >
+          Email me the links
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary capture-fallback-copy"
+          data-copy-fallback
+          hidden
+        >
+          Copy link instead
+        </button>
+      </form>
+
+      <p class="capture-consent">
+        You may receive occasional news &amp; updates from Reilly Featherstone
+        about ClicCymraeg and other projects. Unsubscribe anytime.
+      </p>
+    </div>
+
+    <div class="capture-success" data-capture-success-view hidden>
+      <div class="capture-badge capture-badge-success" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </div>
+
+      <h2 class="capture-title">Check your inbox!</h2>
+      <p class="capture-subtitle">
+        We've sent the ClicCymraeg links to{" "}
+        <strong data-capture-sent-email></strong>. Open the email on your
+        computer to install.
+      </p>
+
+      <div class="capture-success-actions">
+        <button
+          type="button"
+          class="btn btn-secondary capture-share-btn"
+          data-share-site
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m8.59 13.51 6.83 3.98" />
+            <path d="m15.41 6.51-6.82 3.98" />
+          </svg>
+          <span data-share-label>Share with a friend</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary capture-done-btn"
+          data-close-capture
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script is:inline>
+  ;(function () {
+    const dialog = document.getElementById("send-to-computer-modal")
+    if (!(dialog instanceof HTMLDialogElement)) return
+
+    const siteUrl =
+      dialog.dataset.siteUrl || "https://cliccymraeg.reillyfeatherstone.com"
+
+    const formView = dialog.querySelector("[data-capture-form-view]")
+    const successView = dialog.querySelector("[data-capture-success-view]")
+    const form = dialog.querySelector("[data-capture-form]")
+    const emailInput = dialog.querySelector("#capture-email-input")
+    const submitBtn = dialog.querySelector("[data-capture-submit]")
+    const errorEl = dialog.querySelector("[data-capture-error]")
+    const copyFallbackBtn = dialog.querySelector("[data-copy-fallback]")
+    const sentEmailEl = dialog.querySelector("[data-capture-sent-email]")
+
+    let activeController = null
+    let submitSeq = 0
+    let copyFallbackTimer = null
+
+    function resetError() {
+      if (errorEl) {
+        errorEl.textContent = ""
+        errorEl.hidden = true
+      }
+      if (copyFallbackBtn) {
+        copyFallbackBtn.hidden = true
+        copyFallbackBtn.textContent = "Copy link instead"
+      }
+      if (copyFallbackTimer !== null) {
+        window.clearTimeout(copyFallbackTimer)
+        copyFallbackTimer = null
+      }
+    }
+
+    function showError(message, showCopyFallback) {
+      if (errorEl) {
+        errorEl.textContent = message
+        errorEl.hidden = false
+      }
+      if (copyFallbackBtn) {
+        copyFallbackBtn.hidden = !showCopyFallback
+      }
+    }
+
+    function cancelInFlightSubmit() {
+      submitSeq += 1
+      if (activeController) {
+        activeController.abort()
+        activeController = null
+      }
+    }
+
+    function openModal() {
+      cancelInFlightSubmit()
+      resetError()
+      if (formView) formView.hidden = false
+      if (successView) successView.hidden = true
+      if (submitBtn instanceof HTMLButtonElement) {
+        submitBtn.disabled = false
+        submitBtn.textContent = "Email me the links"
+      }
+      if (!dialog.open) {
+        dialog.showModal()
+      }
+      if (emailInput instanceof HTMLInputElement) {
+        window.setTimeout(() => {
+          if (dialog.open) emailInput.focus()
+        }, 40)
+      }
+    }
+
+    function closeModal() {
+      cancelInFlightSubmit()
+      if (dialog.open) {
+        dialog.close()
+      }
+    }
+
+    dialog.addEventListener("close", cancelInFlightSubmit)
+
+    // Open triggers
+    document.querySelectorAll("[data-open-send-modal]").forEach((btn) => {
+      btn.addEventListener("click", openModal)
+    })
+
+    // Close triggers
+    dialog.querySelectorAll("[data-close-capture]").forEach((btn) => {
+      btn.addEventListener("click", closeModal)
+    })
+
+    // Close on backdrop click
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        closeModal()
+      }
+    })
+
+    // Form submit
+    if (form instanceof HTMLFormElement) {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault()
+        if (activeController) return
+        resetError()
+
+        const email =
+          emailInput instanceof HTMLInputElement ? emailInput.value.trim() : ""
+        const honeypotInput = form.querySelector('input[name="hp_check"]')
+        const hpCheck =
+          honeypotInput instanceof HTMLInputElement ? honeypotInput.value : ""
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          showError("Please enter a valid email address.", false)
+          if (emailInput instanceof HTMLInputElement) emailInput.focus()
+          return
+        }
+
+        const seq = ++submitSeq
+        const controller = new AbortController()
+        activeController = controller
+
+        if (submitBtn instanceof HTMLButtonElement) {
+          submitBtn.disabled = true
+          submitBtn.textContent = "Sending..."
+        }
+
+        try {
+          const response = await fetch("/api/send-link", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, hp_check: hpCheck }),
+            signal: controller.signal,
+          })
+
+          if (seq !== submitSeq) return
+
+          const data = await response.json().catch(() => ({}))
+
+          if (seq !== submitSeq) return
+
+          if (!response.ok) {
+            showError(
+              data.error || "Something went wrong. Please try again.",
+              response.status >= 500,
+            )
+            if (submitBtn instanceof HTMLButtonElement) {
+              submitBtn.disabled = false
+              submitBtn.textContent = "Email me the links"
+            }
+            return
+          }
+
+          if (sentEmailEl) sentEmailEl.textContent = email
+          if (formView) formView.hidden = true
+          if (successView) successView.hidden = false
+          form.reset()
+        } catch (err) {
+          if (seq !== submitSeq || (err && err.name === "AbortError")) return
+          showError(
+            "Couldn't reach the server right now. Check your connection or copy the link below.",
+            true,
+          )
+          if (submitBtn instanceof HTMLButtonElement) {
+            submitBtn.disabled = false
+            submitBtn.textContent = "Email me the links"
+          }
+        } finally {
+          if (activeController === controller) {
+            activeController = null
+          }
+        }
+      })
+    }
+
+    // Copy link helper
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text)
+          return true
+        } catch {
+          // Fall through to textarea fallback
+        }
+      }
+      const textarea = document.createElement("textarea")
+      textarea.value = text
+      textarea.setAttribute("readonly", "")
+      textarea.style.position = "fixed"
+      textarea.style.top = "0"
+      textarea.style.left = "0"
+      textarea.style.opacity = "0"
+      const mountTarget = dialog.open ? dialog : document.body
+      mountTarget.appendChild(textarea)
+      textarea.focus()
+      textarea.select()
+      textarea.setSelectionRange(0, text.length)
+      let ok = false
+      try {
+        ok = document.execCommand("copy")
+      } finally {
+        mountTarget.removeChild(textarea)
+      }
+      if (!ok) {
+        throw new Error("Copy command failed")
+      }
+      return true
+    }
+
+    const shareMessage = `Check out ClicCymraeg — a free browser extension for learning Welsh on S4C Clic with hover translations & dual subtitles.\n\n${siteUrl}`
+
+    if (copyFallbackBtn instanceof HTMLButtonElement) {
+      copyFallbackBtn.addEventListener("click", async () => {
+        if (copyFallbackTimer !== null) {
+          window.clearTimeout(copyFallbackTimer)
+          copyFallbackTimer = null
+        }
+        try {
+          await copyToClipboard(shareMessage)
+          copyFallbackBtn.textContent = "Links copied!"
+        } catch {
+          copyFallbackBtn.textContent = "Copy failed"
+        }
+        copyFallbackTimer = window.setTimeout(() => {
+          copyFallbackBtn.textContent = "Copy link instead"
+          copyFallbackTimer = null
+        }, 2500)
+      })
+    }
+
+    // Native Share (with clipboard fallback)
+    document.querySelectorAll("[data-share-site]").forEach((btn) => {
+      const labelEl = btn.querySelector("[data-share-label]")
+      const originalLabel = labelEl ? labelEl.textContent : btn.textContent
+      let resetTimer = null
+
+      btn.addEventListener("click", async () => {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({
+              title: "ClicCymraeg — Learn Welsh with S4C Clic",
+              text: shareMessage,
+            })
+            return
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              return
+            }
+          }
+        }
+
+        try {
+          await copyToClipboard(shareMessage)
+          if (resetTimer !== null) {
+            window.clearTimeout(resetTimer)
+          }
+          if (labelEl) {
+            labelEl.textContent = "Links copied!"
+          } else {
+            btn.textContent = "Links copied!"
+          }
+          resetTimer = window.setTimeout(() => {
+            if (labelEl) {
+              labelEl.textContent = originalLabel
+            } else {
+              btn.textContent = originalLabel
+            }
+            resetTimer = null
+          }, 2500)
+        } catch {
+          // Ignore clipboard errors
+        }
+      })
+    })
+  })()
+</script>
+
+<style>
+  .capture-dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    width: min(420px, calc(100vw - 32px));
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .capture-dialog::backdrop {
+    background: rgba(7, 9, 13, 0.78);
+    backdrop-filter: blur(4px);
+  }
+
+  .capture-dialog-card {
+    position: relative;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 28px 24px 24px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+
+  .capture-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+  }
+
+  .capture-close:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
+
+  .capture-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: rgba(248, 165, 27, 0.14);
+    border: 1px solid rgba(248, 165, 27, 0.32);
+    color: var(--amber);
+  }
+
+  .capture-badge-success {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #4ade80;
+  }
+
+  .capture-title {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .capture-subtitle {
+    margin: 0 0 20px;
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+
+  .capture-subtitle strong {
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .capture-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .capture-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .capture-input::placeholder {
+    color: #6b7280;
+  }
+
+  .capture-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(248, 165, 27, 0.2);
+  }
+
+  .capture-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .capture-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(239, 35, 60, 0.12);
+    border: 1px solid rgba(239, 35, 60, 0.32);
+    color: #fca5a5;
+    font-size: 0.85rem;
+    text-align: left;
+  }
+
+  .capture-submit,
+  .capture-fallback-copy,
+  .capture-share-btn,
+  .capture-done-btn {
+    width: 100%;
+  }
+
+  .capture-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .capture-consent {
+    margin: 14px 0 0;
+    color: #7c8496;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .capture-success-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
