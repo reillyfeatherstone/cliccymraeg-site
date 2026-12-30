@@ -8,6 +8,7 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, "") ??
   class="capture-dialog"
   aria-labelledby="capture-dialog-title"
   data-site-url={siteUrl}
+  data-capture-root
 >
   <div class="capture-dialog-card">
     <button
@@ -176,172 +177,7 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, "") ??
     const siteUrl =
       dialog.dataset.siteUrl || "https://cliccymraeg.reillyfeatherstone.com"
 
-    const formView = dialog.querySelector("[data-capture-form-view]")
-    const successView = dialog.querySelector("[data-capture-success-view]")
-    const form = dialog.querySelector("[data-capture-form]")
-    const emailInput = dialog.querySelector("#capture-email-input")
-    const submitBtn = dialog.querySelector("[data-capture-submit]")
-    const errorEl = dialog.querySelector("[data-capture-error]")
-    const copyFallbackBtn = dialog.querySelector("[data-copy-fallback]")
-    const sentEmailEl = dialog.querySelector("[data-capture-sent-email]")
-
-    let activeController = null
-    let submitSeq = 0
-    let copyFallbackTimer = null
-
-    function resetError() {
-      if (errorEl) {
-        errorEl.textContent = ""
-        errorEl.hidden = true
-      }
-      if (copyFallbackBtn) {
-        copyFallbackBtn.hidden = true
-        copyFallbackBtn.textContent = "Copy link instead"
-      }
-      if (copyFallbackTimer !== null) {
-        window.clearTimeout(copyFallbackTimer)
-        copyFallbackTimer = null
-      }
-    }
-
-    function showError(message, showCopyFallback) {
-      if (errorEl) {
-        errorEl.textContent = message
-        errorEl.hidden = false
-      }
-      if (copyFallbackBtn) {
-        copyFallbackBtn.hidden = !showCopyFallback
-      }
-    }
-
-    function cancelInFlightSubmit() {
-      submitSeq += 1
-      if (activeController) {
-        activeController.abort()
-        activeController = null
-      }
-    }
-
-    function openModal() {
-      cancelInFlightSubmit()
-      resetError()
-      if (formView) formView.hidden = false
-      if (successView) successView.hidden = true
-      if (submitBtn instanceof HTMLButtonElement) {
-        submitBtn.disabled = false
-        submitBtn.textContent = "Email me the links"
-      }
-      if (!dialog.open) {
-        dialog.showModal()
-      }
-      if (emailInput instanceof HTMLInputElement) {
-        window.setTimeout(() => {
-          if (dialog.open) emailInput.focus()
-        }, 40)
-      }
-    }
-
-    function closeModal() {
-      cancelInFlightSubmit()
-      if (dialog.open) {
-        dialog.close()
-      }
-    }
-
-    dialog.addEventListener("close", cancelInFlightSubmit)
-
-    // Open triggers
-    document.querySelectorAll("[data-open-send-modal]").forEach((btn) => {
-      btn.addEventListener("click", openModal)
-    })
-
-    // Close triggers
-    dialog.querySelectorAll("[data-close-capture]").forEach((btn) => {
-      btn.addEventListener("click", closeModal)
-    })
-
-    // Close on backdrop click
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) {
-        closeModal()
-      }
-    })
-
-    // Form submit
-    if (form instanceof HTMLFormElement) {
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault()
-        if (activeController) return
-        resetError()
-
-        const email =
-          emailInput instanceof HTMLInputElement ? emailInput.value.trim() : ""
-        const honeypotInput = form.querySelector('input[name="hp_check"]')
-        const hpCheck =
-          honeypotInput instanceof HTMLInputElement ? honeypotInput.value : ""
-
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-          showError("Please enter a valid email address.", false)
-          if (emailInput instanceof HTMLInputElement) emailInput.focus()
-          return
-        }
-
-        const seq = ++submitSeq
-        const controller = new AbortController()
-        activeController = controller
-
-        if (submitBtn instanceof HTMLButtonElement) {
-          submitBtn.disabled = true
-          submitBtn.textContent = "Sending..."
-        }
-
-        try {
-          const response = await fetch("/api/send-link", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, hp_check: hpCheck }),
-            signal: controller.signal,
-          })
-
-          if (seq !== submitSeq) return
-
-          const data = await response.json().catch(() => ({}))
-
-          if (seq !== submitSeq) return
-
-          if (!response.ok) {
-            showError(
-              data.error || "Something went wrong. Please try again.",
-              response.status >= 500,
-            )
-            if (submitBtn instanceof HTMLButtonElement) {
-              submitBtn.disabled = false
-              submitBtn.textContent = "Email me the links"
-            }
-            return
-          }
-
-          if (sentEmailEl) sentEmailEl.textContent = email
-          if (formView) formView.hidden = true
-          if (successView) successView.hidden = false
-          form.reset()
-        } catch (err) {
-          if (seq !== submitSeq || (err && err.name === "AbortError")) return
-          showError(
-            "Couldn't reach the server right now. Check your connection or copy the link below.",
-            true,
-          )
-          if (submitBtn instanceof HTMLButtonElement) {
-            submitBtn.disabled = false
-            submitBtn.textContent = "Email me the links"
-          }
-        } finally {
-          if (activeController === controller) {
-            activeController = null
-          }
-        }
-      })
-    }
+    const shareMessage = `Check out ClicCymraeg — a free browser extension for learning Welsh on S4C Clic with hover translations & dual subtitles.\n\n${siteUrl}`
 
     // Copy link helper
     async function copyToClipboard(text) {
@@ -377,26 +213,213 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, "") ??
       return true
     }
 
-    const shareMessage = `Check out ClicCymraeg — a free browser extension for learning Welsh on S4C Clic with hover translations & dual subtitles.\n\n${siteUrl}`
+    function wireCaptureRoot(root) {
+      const formView = root.querySelector("[data-capture-form-view]")
+      const successView = root.querySelector("[data-capture-success-view]")
+      const form = root.querySelector("[data-capture-form]")
+      const emailInput = root.querySelector('input[name="email"]')
+      const submitBtn = root.querySelector("[data-capture-submit]")
+      const errorEl = root.querySelector("[data-capture-error]")
+      const copyFallbackBtn = root.querySelector("[data-copy-fallback]")
+      const sentEmailEl = root.querySelector("[data-capture-sent-email]")
 
-    if (copyFallbackBtn instanceof HTMLButtonElement) {
-      copyFallbackBtn.addEventListener("click", async () => {
+      let activeController = null
+      let submitSeq = 0
+      let copyFallbackTimer = null
+
+      function resetError() {
+        if (errorEl) {
+          errorEl.textContent = ""
+          errorEl.hidden = true
+        }
+        if (copyFallbackBtn) {
+          copyFallbackBtn.hidden = true
+          copyFallbackBtn.textContent = "Copy link instead"
+        }
         if (copyFallbackTimer !== null) {
           window.clearTimeout(copyFallbackTimer)
           copyFallbackTimer = null
         }
-        try {
-          await copyToClipboard(shareMessage)
-          copyFallbackBtn.textContent = "Links copied!"
-        } catch {
-          copyFallbackBtn.textContent = "Copy failed"
+      }
+
+      function showError(message, showCopyFallback) {
+        if (errorEl) {
+          errorEl.textContent = message
+          errorEl.hidden = false
         }
-        copyFallbackTimer = window.setTimeout(() => {
-          copyFallbackBtn.textContent = "Copy link instead"
-          copyFallbackTimer = null
-        }, 2500)
-      })
+        if (copyFallbackBtn) {
+          copyFallbackBtn.hidden = !showCopyFallback
+        }
+      }
+
+      function cancelInFlightSubmit() {
+        submitSeq += 1
+        if (activeController) {
+          activeController.abort()
+          activeController = null
+        }
+      }
+
+      function resetView() {
+        cancelInFlightSubmit()
+        resetError()
+        if (formView) formView.hidden = false
+        if (successView) successView.hidden = true
+        if (submitBtn instanceof HTMLButtonElement) {
+          submitBtn.disabled = false
+          submitBtn.textContent = "Email me the links"
+        }
+      }
+
+      if (form instanceof HTMLFormElement) {
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault()
+          if (activeController) return
+          resetError()
+
+          const email =
+            emailInput instanceof HTMLInputElement
+              ? emailInput.value.trim()
+              : ""
+          const honeypotInput = form.querySelector('input[name="hp_check"]')
+          const hpCheck =
+            honeypotInput instanceof HTMLInputElement ? honeypotInput.value : ""
+
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            showError("Please enter a valid email address.", false)
+            if (emailInput instanceof HTMLInputElement) emailInput.focus()
+            return
+          }
+
+          const seq = ++submitSeq
+          const controller = new AbortController()
+          activeController = controller
+
+          if (submitBtn instanceof HTMLButtonElement) {
+            submitBtn.disabled = true
+            submitBtn.textContent = "Sending..."
+          }
+
+          try {
+            const response = await fetch("/api/send-link", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, hp_check: hpCheck }),
+              signal: controller.signal,
+            })
+
+            if (seq !== submitSeq) return
+
+            const data = await response.json().catch(() => ({}))
+
+            if (seq !== submitSeq) return
+
+            if (!response.ok) {
+              showError(
+                data.error || "Something went wrong. Please try again.",
+                response.status >= 500,
+              )
+              if (submitBtn instanceof HTMLButtonElement) {
+                submitBtn.disabled = false
+                submitBtn.textContent = "Email me the links"
+              }
+              return
+            }
+
+            if (sentEmailEl) sentEmailEl.textContent = email
+            if (formView) formView.hidden = true
+            if (successView) successView.hidden = false
+            form.reset()
+            window.dispatchEvent(
+              new CustomEvent("cliccymraeg:email-captured", {
+                detail: { email },
+              }),
+            )
+          } catch (err) {
+            if (seq !== submitSeq || (err && err.name === "AbortError")) return
+            showError(
+              "Couldn't reach the server right now. Check your connection or copy the link below.",
+              true,
+            )
+            if (submitBtn instanceof HTMLButtonElement) {
+              submitBtn.disabled = false
+              submitBtn.textContent = "Email me the links"
+            }
+          } finally {
+            if (activeController === controller) {
+              activeController = null
+            }
+          }
+        })
+      }
+
+      if (copyFallbackBtn instanceof HTMLButtonElement) {
+        copyFallbackBtn.addEventListener("click", async () => {
+          if (copyFallbackTimer !== null) {
+            window.clearTimeout(copyFallbackTimer)
+            copyFallbackTimer = null
+          }
+          try {
+            await copyToClipboard(shareMessage)
+            copyFallbackBtn.textContent = "Links copied!"
+          } catch {
+            copyFallbackBtn.textContent = "Copy failed"
+          }
+          copyFallbackTimer = window.setTimeout(() => {
+            copyFallbackBtn.textContent = "Copy link instead"
+            copyFallbackTimer = null
+          }, 2500)
+        })
+      }
+
+      return { emailInput, cancelInFlightSubmit, resetView }
     }
+
+    const modalController = wireCaptureRoot(dialog)
+
+    document.querySelectorAll("[data-capture-root]").forEach((root) => {
+      if (root !== dialog) {
+        wireCaptureRoot(root)
+      }
+    })
+
+    function openModal() {
+      modalController.resetView()
+      if (!dialog.open) {
+        dialog.showModal()
+      }
+      if (modalController.emailInput instanceof HTMLInputElement) {
+        window.setTimeout(() => {
+          if (dialog.open) modalController.emailInput.focus()
+        }, 40)
+      }
+    }
+
+    function closeModal() {
+      modalController.cancelInFlightSubmit()
+      if (dialog.open) {
+        dialog.close()
+      }
+    }
+
+    dialog.addEventListener("close", modalController.cancelInFlightSubmit)
+
+    // Open triggers
+    document.querySelectorAll("[data-open-send-modal]").forEach((btn) => {
+      btn.addEventListener("click", openModal)
+    })
+
+    // Close triggers
+    dialog.querySelectorAll("[data-close-capture]").forEach((btn) => {
+      btn.addEventListener("click", closeModal)
+    })
+
+    // Close on backdrop click
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        closeModal()
+      }
+    })
 
     // Native Share (with clipboard fallback)
     document.querySelectorAll("[data-share-site]").forEach((btn) => {

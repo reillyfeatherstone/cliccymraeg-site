@@ -174,15 +174,19 @@ const structuredData = [
 
   <FaqSection />
 
-  <section class="bottom-cta" aria-labelledby="bottom-cta-heading">
+  <section class="bottom-cta" id="bottom-cta" aria-labelledby="bottom-cta-heading">
     <div class="container">
       <div class="bottom-cta-inner">
         <h2 id="bottom-cta-heading">
           Start learning with <span class="accent">S4C Clic</span>
         </h2>
-        <p class="bottom-cta-lead">
+        <p class="bottom-cta-lead" data-desktop-lead>
           Free, lightweight, and works directly inside the S4C Clic video
           player.
+        </p>
+        <p class="bottom-cta-lead" data-mobile-cta hidden>
+          Enter your email and we'll send you the links to install ClicCymraeg
+          next time you're at your computer.
         </p>
         <div class="hero-cta install-cta">
           <a
@@ -213,58 +217,111 @@ const structuredData = [
               Firefox (Coming soon)
             </span>
           )}
-          <button
-            type="button"
-            class="btn btn-primary"
+
+          <div
+            class="inline-capture"
             data-mobile-cta
-            data-open-send-modal
+            data-capture-root
             hidden
           >
-            <svg
-              class="btn-icon"
-              viewBox="0 0 24 24"
-              width="17"
-              height="17"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+            <div data-capture-form-view>
+              <form class="inline-capture-form" data-capture-form novalidate>
+                <label for="inline-capture-email-input" class="sr-only">
+                  Email address
+                </label>
+                <div class="inline-capture-row">
+                  <input
+                    id="inline-capture-email-input"
+                    name="email"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="you@example.com"
+                    required
+                    class="inline-capture-input"
+                  />
+                  <button
+                    type="submit"
+                    class="btn btn-primary inline-capture-submit"
+                    data-capture-submit
+                  >
+                    Email me the links
+                  </button>
+                </div>
+
+                <!-- Honeypot field -->
+                <input
+                  name="hp_check"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="new-password"
+                  aria-hidden="true"
+                  class="inline-capture-honeypot"
+                />
+
+                <p
+                  class="inline-capture-error"
+                  data-capture-error
+                  role="alert"
+                  hidden
+                ></p>
+
+                <button
+                  type="button"
+                  class="btn btn-secondary inline-capture-fallback"
+                  data-copy-fallback
+                  hidden
+                >
+                  Copy link instead
+                </button>
+              </form>
+
+              <p class="inline-capture-consent">
+                You may receive occasional news &amp; updates from Reilly
+                Featherstone about ClicCymraeg and other projects. Unsubscribe
+                anytime.
+              </p>
+            </div>
+
+            <div
+              class="inline-capture-success"
+              data-capture-success-view
+              hidden
             >
-              <rect x="2" y="3" width="20" height="14" rx="2" />
-              <path d="M8 21h8" />
-              <path d="M12 17v4" />
-            </svg>
-            Send to my computer
-          </button>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            data-mobile-cta
-            data-share-site
-            hidden
-          >
-            <svg
-              class="btn-icon"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <path d="m8.59 13.51 6.83 3.98" />
-              <path d="m15.41 6.51-6.82 3.98" />
-            </svg>
-            <span data-share-label>Share with a friend</span>
-          </button>
+              <p class="inline-capture-success-title">Check your inbox!</p>
+              <p class="inline-capture-success-copy">
+                We've sent the ClicCymraeg links to{" "}
+                <strong data-capture-sent-email></strong>. Open the email on
+                your computer to install.
+              </p>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-share-site
+              >
+                <svg
+                  class="btn-icon"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <path d="m8.59 13.51 6.83 3.98" />
+                  <path d="m15.41 6.51-6.82 3.98" />
+                </svg>
+                <span data-share-label>Share with a friend</span>
+              </button>
+            </div>
+          </div>
+
           <button
             type="button"
             class="other-browser-btn"
@@ -285,6 +342,62 @@ const structuredData = [
       </div>
     </div>
   </section>
+
+  <div
+    class="mobile-sticky-bar"
+    id="mobile-sticky-bar"
+    role="region"
+    aria-label="Send ClicCymraeg to your computer"
+    hidden
+  >
+    <div class="mobile-sticky-bar-inner">
+      <button
+        type="button"
+        class="btn btn-primary mobile-sticky-cta"
+        data-open-send-modal
+      >
+        <svg
+          class="btn-icon"
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8" />
+          <path d="M12 17v4" />
+        </svg>
+        Send to my computer
+      </button>
+      <button
+        type="button"
+        class="mobile-sticky-dismiss"
+        data-dismiss-sticky
+        aria-label="Dismiss reminder bar"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <MobileCaptureModal />
 </Layout>
 
@@ -312,6 +425,43 @@ const structuredData = [
     let highlightCancelled = false
 
     const heroCta = containers.find((c) => c.dataset.highlightOnTry === "true")
+    const stickyBar = document.getElementById("mobile-sticky-bar")
+    const bottomCta = document.getElementById("bottom-cta")
+    const siteFooter = document.querySelector(".site-footer")
+    const desktopLeads = Array.from(
+      document.querySelectorAll("[data-desktop-lead]"),
+    )
+    const mobileOnlyElements = Array.from(
+      document.querySelectorAll(".bottom-cta [data-mobile-cta]"),
+    )
+
+    let stickyDismissed = false
+    let emailCaptured = false
+    try {
+      emailCaptured =
+        window.sessionStorage.getItem("cliccymraeg_email_captured") === "1"
+    } catch {
+      // Ignore storage access errors in private mode
+    }
+    let heroVisible = true
+    let bottomVisible = false
+    let footerVisible = false
+
+    function updateStickyBar() {
+      if (!stickyBar || !isMobile) return
+      const shouldShow =
+        !stickyDismissed &&
+        !emailCaptured &&
+        !heroVisible &&
+        !bottomVisible &&
+        !footerVisible
+      stickyBar.hidden = !shouldShow
+      if (shouldShow) {
+        stickyBar.classList.add("is-visible")
+      } else {
+        stickyBar.classList.remove("is-visible")
+      }
+    }
 
     function showAllBrowsers() {
       containers.forEach((container) => {
@@ -331,6 +481,14 @@ const structuredData = [
         container.classList.add("has-two-ctas")
         container.classList.remove("is-highlighted")
       })
+      desktopLeads.forEach((el) => {
+        el.hidden = false
+      })
+      mobileOnlyElements.forEach((el) => {
+        el.hidden = true
+      })
+      stickyDismissed = true
+      updateStickyBar()
       highlightCancelled = true
       if (highlightTimer !== null) {
         window.clearTimeout(highlightTimer)
@@ -373,6 +531,56 @@ const structuredData = [
         mobileShowDesktopBtn.addEventListener("click", showAllBrowsers)
       }
     })
+
+    if (isMobile) {
+      desktopLeads.forEach((el) => {
+        el.hidden = true
+      })
+      mobileOnlyElements.forEach((el) => {
+        el.hidden = false
+      })
+
+      if (stickyBar) {
+        const dismissBtn = stickyBar.querySelector("[data-dismiss-sticky]")
+        if (dismissBtn) {
+          dismissBtn.addEventListener("click", () => {
+            stickyDismissed = true
+            updateStickyBar()
+          })
+        }
+
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.target === heroCta) {
+                  heroVisible = entry.isIntersecting
+                } else if (entry.target === bottomCta) {
+                  bottomVisible = entry.isIntersecting
+                } else if (entry.target === siteFooter) {
+                  footerVisible = entry.isIntersecting
+                }
+              })
+              updateStickyBar()
+            },
+            { threshold: 0.05 },
+          )
+          if (heroCta) observer.observe(heroCta)
+          if (bottomCta) observer.observe(bottomCta)
+          if (siteFooter) observer.observe(siteFooter)
+        }
+      }
+
+      window.addEventListener("cliccymraeg:email-captured", () => {
+        emailCaptured = true
+        try {
+          window.sessionStorage.setItem("cliccymraeg_email_captured", "1")
+        } catch {
+          // Ignore storage access errors
+        }
+        updateStickyBar()
+      })
+    }
 
     if ((isChrome || isFirefox || isMobile) && heroCta) {
       window.addEventListener(
@@ -531,6 +739,179 @@ const structuredData = [
     font-size: 0.98rem;
   }
 
+  .inline-capture {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 20px 18px 18px;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    text-align: center;
+  }
+
+  .inline-capture-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .inline-capture-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .inline-capture-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .inline-capture-input::placeholder {
+    color: #6b7280;
+  }
+
+  .inline-capture-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(248, 165, 27, 0.2);
+  }
+
+  .inline-capture-submit,
+  .inline-capture-fallback {
+    width: 100%;
+  }
+
+  .inline-capture-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .inline-capture-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .inline-capture-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(239, 35, 60, 0.12);
+    border: 1px solid rgba(239, 35, 60, 0.32);
+    color: #fca5a5;
+    font-size: 0.85rem;
+    text-align: left;
+  }
+
+  .inline-capture-consent {
+    margin: 12px 0 0;
+    color: #7c8496;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .inline-capture-success-title {
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #4ade80;
+  }
+
+  .inline-capture-success-copy {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .inline-capture-success-copy strong {
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mobile-sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(17, 19, 24, 0.94);
+    border-top: 1px solid var(--border-strong);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    animation: sticky-bar-in 0.2s ease-out;
+  }
+
+  @keyframes sticky-bar-in {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .mobile-sticky-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .mobile-sticky-cta {
+    flex: 1;
+    padding: 10px 16px;
+    font-size: 0.93rem;
+  }
+
+  .mobile-sticky-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .mobile-sticky-dismiss:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
+
   @media (max-width: 640px) {
     .hero {
       padding: 36px 0 48px;
@@ -549,6 +930,10 @@ const structuredData = [
     .hero-cta.has-two-ctas .btn {
       width: 100%;
       max-width: 260px;
+    }
+
+    .hero-cta.has-two-ctas .inline-capture .btn {
+      max-width: none;
     }
 
     .desktop-note {

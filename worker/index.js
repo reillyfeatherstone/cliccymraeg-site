@@ -1,4 +1,5 @@
 const SITE_URL = "https://cliccymraeg.reillyfeatherstone.com"
+const DOWNLOAD_URL = `${SITE_URL}/download`
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/nhejabkgoafjpnaoefemmpaikepoaalk"
 const FIREFOX_ADDONS_URL =
@@ -146,25 +147,16 @@ function buildEmailHtml(unsubscribeUrl) {
               <td style="font-size:14px;color:#cbd5e1;line-height:1.7;padding-bottom:20px;">
                 <ol style="margin:0;padding-left:20px;">
                   <li style="margin-bottom:6px;">Open this email on your computer.</li>
-                  <li style="margin-bottom:6px;">Click the button below to visit the ClicCymraeg website.</li>
-                  <li style="margin-bottom:6px;">Once on the ClicCymraeg site, select <strong>Download</strong> for your browser.</li>
-                  <li>Click <strong>"Add to Chrome"</strong> or <strong>"Add to Firefox"</strong> on the store page to finish installing.</li>
+                  <li style="margin-bottom:6px;">Click the button below.</li>
+                  <li>Click <strong>"Add to Chrome"</strong> or <strong>"Add to Firefox"</strong> to finish installing.</li>
                 </ol>
               </td>
             </tr>
             <tr>
-              <td style="padding-bottom:18px;">
-                <a href="${SITE_URL}" style="display:inline-block;background-color:#f8a51b;color:#111318;font-weight:700;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px;">
+              <td style="padding-bottom:20px;">
+                <a href="${DOWNLOAD_URL}" style="display:inline-block;background-color:#f8a51b;color:#111318;font-weight:700;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px;">
                   Download ClicCymraeg
                 </a>
-              </td>
-            </tr>
-            <tr>
-              <td style="font-size:14px;color:#9ca3af;line-height:1.6;padding-bottom:20px;">
-                You can also go directly to the extension stores:<br />
-                <a href="${CHROME_STORE_URL}" style="color:#f8a51b;text-decoration:underline;">Chrome Web Store</a>
-                &nbsp;&middot;&nbsp;
-                <a href="${FIREFOX_ADDONS_URL}" style="color:#f8a51b;text-decoration:underline;">Firefox Add-ons</a>
               </td>
             </tr>
             <tr>
@@ -187,13 +179,8 @@ function buildEmailText(unsubscribeUrl) {
     "",
     "How to install ClicCymraeg:",
     "1. Open this email on your computer.",
-    `2. Visit the ClicCymraeg website: ${SITE_URL}`,
-    "3. Once on the ClicCymraeg site, select Download for your browser.",
-    '4. Click "Add to Chrome" or "Add to Firefox" on the store page to finish installing.',
-    "",
-    "You can also go directly to the extension stores:",
-    `- Chrome Web Store: ${CHROME_STORE_URL}`,
-    `- Firefox Add-ons: ${FIREFOX_ADDONS_URL}`,
+    `2. Open the download link: ${DOWNLOAD_URL}`,
+    '3. Click "Add to Chrome" or "Add to Firefox" to finish installing.',
     "",
     "---",
     "You may receive occasional news & updates from Reilly Featherstone about ClicCymraeg and other projects.",
@@ -474,9 +461,47 @@ async function handleSendLink(request, env) {
   return jsonResponse({ ok: true })
 }
 
+function handleDownloadRedirect(request) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return jsonResponse({ error: "Method not allowed" }, 405)
+  }
+
+  const ua = request.headers.get("User-Agent") || ""
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(
+      ua,
+    )
+  const isFirefox =
+    !isMobile && /Firefox\//i.test(ua) && !/Seamonkey\//i.test(ua)
+  const isEdgeOrOpera =
+    /Edg\/|OPR\/|Opera|SamsungBrowser\/|UCBrowser\//i.test(ua)
+  const isChrome =
+    !isMobile && !isFirefox && !isEdgeOrOpera && /Chrome\//i.test(ua)
+
+  let target = SITE_URL
+  if (isChrome) {
+    target = CHROME_STORE_URL
+  } else if (isFirefox) {
+    target = FIREFOX_ADDONS_URL
+  }
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: target,
+      "Cache-Control": "no-store",
+      Vary: "User-Agent",
+    },
+  })
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+
+    if (url.pathname === "/download" || url.pathname === "/download/") {
+      return handleDownloadRedirect(request)
+    }
 
     if (url.pathname === "/api/send-link") {
       return handleSendLink(request, env)
