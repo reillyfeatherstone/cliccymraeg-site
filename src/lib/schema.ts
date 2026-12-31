@@ -73,6 +73,7 @@ export function createSoftwareApplicationNode(siteUrl: string): SchemaNode {
   const softwareRequirements = SITE.firefoxAddonsUrl
     ? "Requires Google Chrome, Firefox, or a Chromium-based desktop browser"
     : "Requires Google Chrome or a Chromium-based desktop browser"
+  const sameAs = [SITE.chromeStoreUrl, SITE.firefoxAddonsUrl].filter(Boolean)
 
   return {
     "@type": "SoftwareApplication",
@@ -80,6 +81,7 @@ export function createSoftwareApplicationNode(siteUrl: string): SchemaNode {
     name: SITE.name,
     description: SITE.description,
     url: `${baseUrl}/`,
+    sameAs,
     applicationCategory: "EducationalApplication",
     applicationSubCategory: "Browser Extension",
     operatingSystem: "Windows, macOS, Linux, ChromeOS",

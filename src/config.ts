@@ -2,7 +2,7 @@ export const SITE = {
   name: "ClicCymraeg",
   tagline: "Hover Translate & Dual Subtitles for S4C Clic",
   description:
-    "Free browser extension for S4C Clic: translate Welsh subtitles on hover and watch S4C Clic with both Welsh and English subtitles at the same time.",
+    "ClicCymraeg is a free S4C Clic browser extension: translate Welsh subtitles on hover and watch with dual Welsh and English subtitles.",
   version: "0.3.1",
   chromeStoreUrl:
     "https://chromewebstore.google.com/detail/nhejabkgoafjpnaoefemmpaikepoaalk",

@@ -44,7 +44,7 @@ export const faqs: FaqItem[] = [
     question: "How does Anki flashcard export work?",
     answer:
       "ClicCymraeg connects to the desktop Anki app through the free AnkiConnect add-on. With one click, it creates a flashcard with the word, English definition, Welsh and English sentences, a video screenshot, and the audio clip.",
-    link: { href: "/anki", label: "Read the Anki setup guide" },
+    link: { href: "/anki/", label: "Read the Anki setup guide" },
   },
   {
     question: "What if I spot a missing word or wrong definition?",
